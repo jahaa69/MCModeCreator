@@ -3,3 +3,11 @@ dist/
 release/
 .env
 .claude
+.env.*
+*.log
+*.pem
+*.key
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
