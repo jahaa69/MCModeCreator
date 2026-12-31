@@ -254,6 +254,8 @@ export interface ModElement<T = any> {
 
 export interface ChangelogEntry {
   version: string;
+  /** Version avant cette montée (pour pouvoir l'annuler) */
+  from?: string;
   date: string;
   notes: string;
   mcVersion: string;

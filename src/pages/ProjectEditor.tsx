@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Gamepad2, Plus, Play, Hammer, GitFork as Github, UploadCloud, FolderOpen, Settings, Square, Wand2, GitBranch, ArrowUpCircle, Search } from 'lucide-react';
+import { Gamepad2, Plus, Play, Hammer, GitFork as Github, UploadCloud, FolderOpen, Settings, Square, Wand2, GitBranch, ArrowUpCircle, Search, Undo2 } from 'lucide-react';
 import { useStore, presetTexture } from '../store';
 import type { ElementType, ModProject, Preset } from '../types';
 import { ELEMENT_INFO } from '../lib/defaults';
@@ -212,9 +212,29 @@ function ModSettingsModal({ p, onClose }: { p: ModProject; onClose: () => void }
   };
   const release = (part: 'major' | 'minor' | 'patch') => {
     const version = bumpVersion(p.version, part);
-    updateProject({ version, changelog: [{ version, date: new Date().toISOString().slice(0, 10), notes: notes || 'Mise à jour', mcVersion: p.mcVersion, loader: p.loader }, ...p.changelog] });
+    updateProject({ version, changelog: [{ version, from: p.version, date: new Date().toISOString().slice(0, 10), notes: notes || 'Mise à jour', mcVersion: p.mcVersion, loader: p.loader }, ...p.changelog] });
     setNotes('');
     toast(`Nouvelle version ${version}`, 'success');
+  };
+  // Annule la dernière montée de version (erreur de clic, mauvais type de version…)
+  const last = p.changelog[0]?.version === p.version ? p.changelog[0] : undefined;
+  const previous = last ? (last.from ?? p.changelog[1]?.version ?? '1.0.0') : undefined;
+  const undoRelease = () => {
+    if (!last || !previous) return;
+    updateProject({ version: previous, changelog: p.changelog.slice(1) });
+    setNotes(last.notes === 'Mise à jour' ? '' : last.notes);
+    toast(`Version ${last.version} annulée : retour à ${previous}`, 'info');
+  };
+  // Correction manuelle (n'importe quelle version, plus haute ou plus basse)
+  const [manual, setManual] = useState(p.version);
+  useEffect(() => setManual(p.version), [p.version]);
+  const manualOk = /^\d+(\.\d+){0,3}([-+][0-9A-Za-z.-]+)?$/.test(manual.trim());
+  const applyManual = () => {
+    const v = manual.trim();
+    if (!manualOk || v === p.version) return;
+    // si la version actuelle vient d'une montée, on corrige cette entrée au lieu d'en ajouter une
+    updateProject({ version: v, changelog: last ? [{ ...last, version: v }, ...p.changelog.slice(1)] : p.changelog });
+    toast(`Version corrigée : ${p.version} → ${v}`, 'success');
   };
   const pickIcon = async () => { const icon = isDesktop ? await api.pickImage() : null; if (icon) updateProject({ icon }); };
 
@@ -262,6 +282,20 @@ function ModSettingsModal({ p, onClose }: { p: ModProject; onClose: () => void }
             <Btn small onClick={() => release('minor')}>Nouveautés → {bumpVersion(p.version, 'minor')}</Btn>
             <Btn small onClick={() => release('major')}>Majeure → {bumpVersion(p.version, 'major')}</Btn>
           </div>
+          <h4><Undo2 size={15} /> Je me suis trompé</h4>
+          {last && previous && (
+            <p className="row gap-s">
+              <Btn small kind="danger" icon={<Undo2 size={13} />} onClick={undoRelease}>Annuler la version {last.version} (revenir à {previous})</Btn>
+            </p>
+          )}
+          <Field label="Corriger la version à la main" help="Vous pouvez mettre une version plus haute ou plus basse, par ex. 1.2.0. Format : chiffres séparés par des points.">
+            <div className="row gap-s">
+              <TextInput mono value={manual} onChange={setManual} />
+              <Btn small onClick={applyManual} disabled={!manualOk || manual.trim() === p.version}>Appliquer</Btn>
+            </div>
+          </Field>
+          {!manualOk && <p className="small" style={{ color: '#ff8a80' }}>Format invalide : utilisez des chiffres séparés par des points (ex. 1.0.3).</p>}
+          {p.remoteId && <p className="muted small">Déjà publié dans le store ? Après correction, cliquez sur « Publier » : la fiche du store prendra la nouvelle version.</p>}
           {p.changelog.length > 0 && (
             <ul className="changelog">
               {p.changelog.slice(0, 6).map((c, i) => <li key={i}><Badge>v{c.version}</Badge> <span className="muted small">{c.date} · {c.loader} {c.mcVersion}</span> — {c.notes}</li>)}

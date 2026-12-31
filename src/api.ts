@@ -52,5 +52,18 @@ export const api = {
   openExternal: (url: string) => call<boolean>('shell:external', url),
   pickDir: () => call<string | null>('dialog:dir'),
   pickImage: () => call<string | null>('dialog:image'),
+  updateState: () => call<UpdateState>('update:state'),
+  checkUpdate: () => call<UpdateState>('update:check'),
+  installUpdate: () => call<boolean>('update:install'),
+  openUpdatePage: () => call<void>('update:openPage'),
   on: (channel: string, cb: (payload: any) => void) => (bridge ? bridge.on(channel, cb) : () => {}),
 };
+
+export interface UpdateState {
+  status: 'idle' | 'dev' | 'checking' | 'latest' | 'available' | 'downloading' | 'ready' | 'error';
+  current: string;
+  portable: boolean;
+  version?: string;
+  percent?: number;
+  error?: string;
+}

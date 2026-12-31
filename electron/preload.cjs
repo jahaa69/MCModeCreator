@@ -9,6 +9,7 @@ const channels = [
   'gradle:run', 'gradle:stop', 'java:list', 'java:ensure',
   'git:status', 'git:push', 'shell:open', 'shell:external', 'dialog:dir', 'dialog:image',
   'workspace:ensure', 'play:status', 'play:installLoader', 'play:installMod', 'play:openMinecraftDir',
+  'update:state', 'update:check', 'update:install', 'update:openPage',
 ];
 
 const api = {};

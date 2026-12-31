@@ -4,6 +4,7 @@ import { useStore } from '../store';
 import { api, isDesktop, type GitStatus, type JdkInfo } from '../api';
 import { getSupabase, cleanSupabaseUrl } from '../lib/supabase';
 import { Btn, Card, Field, TextInput } from '../components/ui';
+import { UpdateCard } from '../components/UpdatePanel';
 import type { Settings } from '../types';
 
 export default function SettingsPage() {
@@ -33,6 +34,7 @@ export default function SettingsPage() {
   return (
     <div className="page settings">
       <h1>Paramètres</h1>
+      <UpdateCard />
       <Card title="Dossier de travail">
         <p className="muted small">Chaque mod y est généré comme un vrai projet Gradle (ouvrable dans IntelliJ IDEA). Le dossier est créé automatiquement s’il n’existe pas.</p>
         <div className="row gap-s">

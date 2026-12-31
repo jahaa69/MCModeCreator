@@ -1,7 +1,7 @@
 {
   "name": "mc-mod-creator",
   "productName": "MC Mod Creator",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Créateur visuel de mods Minecraft (Forge / NeoForge) en low-code",
   "main": "electron/main.cjs",
   "author": "assunnaki",
@@ -11,7 +11,7 @@
     "build": "tsc --noEmit && vite build",
     "start": "electron .",
     "typecheck": "tsc --noEmit",
-    "dist": "npm run build && electron-builder --win"
+    "dist": "npm run build && electron-builder --win --publish never"
   },
   "build": {
     "appId": "com.assunnaki.mcmodcreator",
@@ -51,12 +51,21 @@
     },
     "portable": {
       "artifactName": "MC-Mod-Creator-${version}-portable.${ext}"
-    }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "jahaa69",
+        "repo": "MCModeCreator",
+        "releaseType": "release"
+      }
+    ]
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
     "adm-zip": "^0.6.1",
     "blockly": "^13.5.1",
+    "electron-updater": "^6.8.11",
     "lucide-react": "^1.89.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

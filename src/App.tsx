@@ -8,6 +8,7 @@ import StorePage from './pages/Store';
 import TutorialsPage, { TUTORIALS } from './pages/Tutorials';
 import SettingsPage from './pages/Settings';
 import { isDesktop } from './api';
+import { UpdateBanner } from './components/UpdatePanel';
 
 const NAV: { id: Page; label: string; icon: JSX.Element }[] = [
   { id: 'home', label: 'Accueil', icon: <HomeIcon size={20} /> },
@@ -49,6 +50,7 @@ export default function App() {
         </button>
       </nav>
       <div className="content">
+        <UpdateBanner />
         {!isDesktop && <div className="web-banner">Mode navigateur : la génération, les tests Minecraft et GitHub nécessitent l’application de bureau (<code>npm run dev</code>).</div>}
         <div className="page-wrap">
           {page === 'home' && <Home />}

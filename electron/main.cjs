@@ -462,12 +462,22 @@ async function runGradle({ modId, task, javaMajor }) {
       env: withJava(javaHome),
       windowsHide: true,
     });
-    const pump = (level) => (buf) => buf.toString().split(/\r?\n/).filter(Boolean).forEach((l) => log(l, level));
+    // Java n'a pas le droit d'écrire dans le dossier (souvent l'antivirus qui protège « Documents »)
+    let writeBlocked = false;
+    const pump = (level) => (buf) => buf.toString().split(/\r?\n/).filter(Boolean).forEach((l) => {
+      if (/Cannot create directory|AccessDeniedException|Access is denied|Accès refusé/i.test(l)) writeBlocked = true;
+      log(l, level);
+    });
     gradleProc.stdout.on('data', pump('info'));
     gradleProc.stderr.on('data', pump('error'));
     gradleProc.on('close', (code) => {
       gradleProc = null;
       log(code === 0 ? `✔ Tâche ${task} terminée` : `✖ Tâche ${task} terminée avec le code ${code}`, code === 0 ? 'success' : 'error');
+      if (code !== 0 && writeBlocked) {
+        log(`⚠ Java n'a pas le droit d'écrire dans ${dir}. C'est presque toujours l'antivirus qui protège le dossier « Documents » ` +
+          `(Windows : « Accès contrôlé aux dossiers » ; Avast/AVG : « Bouclier anti-ransomware »).`, 'error');
+        log(`→ Solution simple : Paramètres → Dossier de travail → choisissez un dossier hors de « Documents » (par ex. C:\\MCModCreator), puis cliquez sur Générer et relancez.`, 'error');
+      }
       send('gradle:exit', { task, code });
       resolve({ code });
     });
@@ -652,8 +662,42 @@ function createWindow() {
   }
 }
 
+// ---------------------------------------------------------------- Mises à jour de l'application (releases GitHub)
+// La version portable ne peut pas se remplacer elle-même : on lui indique seulement qu'une version existe.
+const isPortable = !!process.env.PORTABLE_EXECUTABLE_DIR;
+let updater = null;
+let updateState = { status: 'idle', current: app.getVersion(), portable: isPortable };
+function setUpdate(patch) {
+  updateState = { ...updateState, ...patch };
+  send('update:state', updateState);
+}
+function initUpdater() {
+  if (!app.isPackaged) { setUpdate({ status: 'dev' }); return; }
+  try { updater = require('electron-updater').autoUpdater; } catch (e) { setUpdate({ status: 'error', error: e.message }); return; }
+  updater.autoDownload = !isPortable;
+  updater.autoInstallOnAppQuit = true;
+  updater.on('checking-for-update', () => setUpdate({ status: 'checking', error: undefined }));
+  updater.on('update-not-available', () => setUpdate({ status: 'latest' }));
+  updater.on('update-available', (i) => setUpdate({ status: isPortable ? 'available' : 'downloading', version: i.version, percent: 0 }));
+  updater.on('download-progress', (p) => setUpdate({ status: 'downloading', percent: Math.round(p.percent) }));
+  updater.on('update-downloaded', (i) => { setUpdate({ status: 'ready', version: i.version }); log(`✔ Mise à jour ${i.version} prête : elle s'installera à la fermeture de l'application.`, 'success'); });
+  updater.on('error', (e) => setUpdate({ status: 'error', error: String(e?.message || e).split('\n')[0] }));
+  checkUpdate();
+  setInterval(checkUpdate, 4 * 60 * 60 * 1000);
+}
+async function checkUpdate() {
+  if (!updater) return updateState;
+  try { await updater.checkForUpdates(); } catch (e) { setUpdate({ status: 'error', error: String(e?.message || e).split('\n')[0] }); }
+  return updateState;
+}
+
 app.whenReady().then(() => {
   registerIpc();
+  handle('update:state', async () => updateState);
+  handle('update:check', checkUpdate);
+  handle('update:install', async () => { if (updater && updateState.status === 'ready') setImmediate(() => updater.quitAndInstall(false, true)); return true; });
+  handle('update:openPage', async () => shell.openExternal('https://github.com/jahaa69/MCModeCreator/releases/latest'));
+  setTimeout(initUpdater, 3000);
   ensureWorkspace();
   createWindow();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
