@@ -11,6 +11,7 @@ import { getSupabase, publishMod, currentUser } from '../lib/supabase';
 import { Badge, Btn, Choice, Empty, Field, Grid, Modal, Select, TextArea, TextInput, Toggle } from '../components/ui';
 import ElementEditor from '../components/ElementEditor';
 import PlayModal from '../components/PlayModal';
+import { projectCode } from '../lib/codeSafety';
 
 const ORDER: ElementType[] = ['block', 'ore', 'machine', 'item', 'recipe', 'mob', 'loot', 'biome', 'structure', 'menu', 'script', 'card'];
 
@@ -396,6 +397,17 @@ function PublishModal({ p, onClose }: { p: ModProject; onClose: () => void }) {
         <Toggle value={withJar && jars.length > 0} onChange={setWithJar} />
       </Field>
       <p className="muted small">Le projet complet est envoyé : les autres pourront le télécharger, le jouer ou le retravailler (copie dans leur bibliothèque).</p>
+      {(() => {
+        const code = projectCode(p);
+        if (!code.java.length) return code.scripts.length ? <p className="muted small">💻 {code.scripts.length} carte(s) en Python / JavaScript : limitées aux fonctions de l’application, elles seront affichées comme « code sûr ».</p> : null;
+        return (
+          <div className="warn-box">
+            <b>☕ Ce mod contient du Java libre</b> ({code.java.map((n) => `« ${n} »`).join(', ')}). Il sera marqué « ☕ Java libre » dans le store et les joueurs verront un avertissement avant de le télécharger.
+            {code.system.length > 0 && <> Du code « système » (fichiers, réseau…) a été repéré : {code.system.slice(0, 3).map((s) => `« ${s.card} » ligne ${s.line}`).join(', ')}.</>}
+            {' '}Astuce : le Python et le JavaScript ne déclenchent pas cet avertissement.
+          </div>
+        );
+      })()}
     </Modal>
   );
 }

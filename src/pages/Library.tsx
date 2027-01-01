@@ -9,6 +9,9 @@ import { BUILTIN_PRESETS } from '../lib/presets';
 import { api, isDesktop } from '../api';
 import { getSupabase, jarUrl, listMods, getModProject, listRemotePresets, sharePreset, type RemoteMod } from '../lib/supabase';
 import { Badge, Btn, Empty, Tabs } from '../components/ui';
+import { CodeBadges, JavaWarning } from '../components/JavaWarning';
+import { CODE_KEYS, elementsCode, isCodeKey, projectCode, type CodeInfo } from '../lib/codeSafety';
+import type { ModProject } from '../types';
 
 type Tab = 'mine' | 'presets' | 'community';
 
@@ -63,18 +66,22 @@ function MyMods() {
 
 function Presets() {
   const { presets, refreshPresets, settings, toast } = useStore();
-  const [filter, setFilter] = useState<ElementType | 'all'>('all');
+  const [filter, setFilter] = useState<ElementType | 'all' | 'code'>('all');
+  const [warn, setWarn] = useState<{ p: Preset; info: CodeInfo } | null>(null);
   const [remote, setRemote] = useState<Preset[]>([]);
   const sb = getSupabase();
   useEffect(() => { if (sb) listRemotePresets(sb).then(setRemote).catch(() => {}); }, []);
-  const all = [...presets, ...BUILTIN_PRESETS, ...remote].filter((p) => filter === 'all' || p.type === filter);
+  const isCode = (p: Preset) => p.type === 'card' && p.element.data?.mode === 'code';
+  const all = [...presets, ...BUILTIN_PRESETS, ...remote].filter((p) => filter === 'all' || (filter === 'code' ? isCode(p) : p.type === filter));
+  const fetchPreset = async (p: Preset) => { await api.savePreset({ ...p, id: 'user-' + p.remoteId, remoteId: undefined }); refreshPresets(); toast('Ajouté à mes préréglages', 'success'); };
   const thumbs = useMemo(() => Object.fromEntries(all.map((p) => [p.id, p.element.texture || (p.textureGen ? presetTexture(p) : undefined)])), [all.length, filter]);
   return (
     <>
-      <p className="muted">Les préréglages évitent de tout recréer : ajoutez-les depuis « Ajouter un élément », ou créez les vôtres avec « Enregistrer comme préréglage » dans l’éditeur.</p>
+      <p className="muted">Les préréglages évitent de tout recréer : ajoutez-les depuis « Ajouter un élément », ou créez les vôtres avec « Enregistrer comme préréglage » dans l’éditeur. Vos <b>cartes en code</b> (mode DEVELOPER) se partagent de la même façon : bouton « Partager ».</p>
       <div className="row gap-xs wrap">
         <button className={`chip ${filter === 'all' ? 'active' : ''}`} onClick={() => setFilter('all')}>Tous</button>
         {(Object.keys(ELEMENT_INFO) as ElementType[]).map((t) => <button key={t} className={`chip ${filter === t ? 'active' : ''}`} onClick={() => setFilter(t)}>{ELEMENT_INFO[t].emoji} {ELEMENT_INFO[t].plural}</button>)}
+        <button className={`chip ${filter === 'code' ? 'active' : ''}`} onClick={() => setFilter('code')}>💻 Cartes en code</button>
       </div>
       <div className="preset-grid">
         {all.map((p) => (
@@ -85,6 +92,7 @@ function Presets() {
             <div className="row gap-xs">
               <Badge color={ELEMENT_INFO[p.type].color}>{ELEMENT_INFO[p.type].label}</Badge>
               {p.builtin ? <Badge>intégré</Badge> : p.remoteId ? <Badge color="#26c6da">par {p.author || 'anonyme'}</Badge> : <Badge color="#ab47bc">à moi</Badge>}
+              {isCode(p) && (() => { const ci = elementsCode([p.element as any]); return <CodeBadges java={ci.java.length} scripts={ci.scripts.length} system={ci.system.length} />; })()}
             </div>
             {!p.builtin && !p.remoteId && (
               <div className="row gap-xs">
@@ -93,11 +101,12 @@ function Presets() {
               </div>
             )}
             {p.remoteId && (
-              <Btn small icon={<Download size={13} />} onClick={async () => { await api.savePreset({ ...p, id: 'user-' + p.remoteId, remoteId: undefined }); refreshPresets(); toast('Ajouté à mes préréglages', 'success'); }}>Récupérer</Btn>
+              <Btn small icon={<Download size={13} />} onClick={() => { const info = elementsCode([p.element as any]); if (info.java.length) setWarn({ p, info }); else fetchPreset(p); }}>Récupérer</Btn>
             )}
           </div>
         ))}
       </div>
+      {warn && <JavaWarning what={`Le préréglage « ${warn.p.name} »`} info={warn.info} onCancel={() => setWarn(null)} onConfirm={() => { fetchPreset(warn.p); setWarn(null); }} />}
     </>
   );
 }
@@ -108,11 +117,20 @@ export function Community({ compact }: { compact?: boolean }) {
   const [mods, setMods] = useState<RemoteMod[] | null>(null);
   const [q, setQ] = useState('');
   const [sort, setSort] = useState<'recent' | 'popular'>('popular');
+  const [warn, setWarn] = useState<{ m: RemoteMod; p: ModProject; info: CodeInfo; open: boolean } | null>(null);
   const load = () => { if (sb) listMods(sb, { search: q, sort }).then(setMods).catch((e) => { toast(e.message, 'error'); setMods([]); }); };
   useEffect(load, [sort]);
   const download = async (m: RemoteMod, open: boolean) => {
     try {
       const p = await getModProject(sb, m.id);
+      // Java libre : on vérifie le projet lui-même (le badge publié ne suffit pas) et on prévient avant de l'ajouter
+      const info = projectCode(p);
+      if (info.java.length) return setWarn({ m, p, info, open });
+      await addCopy(m, p, open);
+    } catch (e: any) { toast(e.message, 'error'); }
+  };
+  const addCopy = async (m: RemoteMod, p: ModProject, open: boolean) => {
+    try {
       const copy = await importProject({ ...p, remoteId: undefined, github: undefined, name: p.name + (open ? '' : '') });
       toast(`« ${m.name} » ajouté à vos créations`, 'success');
       if (open) openProject(copy.id);
@@ -140,7 +158,8 @@ export function Community({ compact }: { compact?: boolean }) {
               <p className="small">{m.description || '—'}</p>
               <div className="row gap-xs wrap">
                 <Badge color={LOADER_INFO[m.loader as Loader]?.color}>{loaderName(m.loader as Loader)} {m.mc_version}</Badge>
-                {Object.entries(m.element_counts || {}).map(([t, n]) => <Badge key={t}>{ELEMENT_INFO[t as ElementType]?.emoji} {n}</Badge>)}
+                {Object.entries(m.element_counts || {}).filter(([t]) => !isCodeKey(t) && ELEMENT_INFO[t as ElementType]).map(([t, n]) => <Badge key={t}>{ELEMENT_INFO[t as ElementType]?.emoji} {n}</Badge>)}
+                <CodeBadges java={m.element_counts?.[CODE_KEYS.java]} scripts={m.element_counts?.[CODE_KEYS.scripts]} system={m.element_counts?.[CODE_KEYS.system]} />
                 <Badge color="#9e9e9e">⬇ {m.downloads}</Badge>
               </div>
               <div className="row gap-xs">
@@ -152,6 +171,7 @@ export function Community({ compact }: { compact?: boolean }) {
           ))}
         </div>
       )}
+      {warn && <JavaWarning what={`Le mod « ${warn.m.name} »`} info={warn.info} confirmLabel="Ajouter quand même à mes créations" onCancel={() => setWarn(null)} onConfirm={() => { addCopy(warn.m, warn.p, warn.open); setWarn(null); }} />}
     </>
   );
 }

@@ -1,7 +1,7 @@
 {
   "name": "mc-mod-creator",
   "productName": "MC Mod Creator",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Créateur visuel de mods Minecraft (Forge / NeoForge) en low-code",
   "main": "electron/main.cjs",
   "author": "assunnaki",

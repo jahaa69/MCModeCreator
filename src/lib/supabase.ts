@@ -1,6 +1,7 @@
 // Bibliothèque communautaire et store : Supabase (voir supabase/schema.sql)
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
 import type { ModProject, Preset } from '../types';
+import { codeCounts, projectCode } from './codeSafety';
 
 // Store communautaire commun, fixé dans l'application (non modifiable par l'utilisateur).
 // Clé « publishable » : publique par conception, la sécurité repose sur les règles RLS (supabase/schema.sql).
@@ -42,7 +43,8 @@ export async function currentUser(sb: SupabaseClient): Promise<User | null> {
   return data.user;
 }
 
-const counts = (p: ModProject) => p.elements.reduce<Record<string, number>>((acc, e) => ({ ...acc, [e.type]: (acc[e.type] || 0) + 1 }), {});
+// nombre d'éléments par type + compteurs de cartes en code (badge « Java libre » du store)
+const counts = (p: ModProject) => ({ ...p.elements.reduce<Record<string, number>>((acc, e) => ({ ...acc, [e.type]: (acc[e.type] || 0) + 1 }), {}), ...codeCounts(projectCode(p)) });
 
 export async function listMods(sb: SupabaseClient, opts: { search?: string; mine?: boolean; loader?: string; mc?: string; sort?: 'recent' | 'popular' } = {}) {
   let q = sb.from('mods').select('id,owner_id,owner_name,name,mod_id,description,mc_version,loader,version,tags,icon,visibility,downloads,github_url,jar_path,element_counts,created_at,updated_at');

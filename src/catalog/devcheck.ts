@@ -4,6 +4,9 @@ import type { CardParam } from '../types';
 
 export interface CodeIssue { line: number; col: number; endCol: number; message: string; severity: 'error' | 'warning' | 'info' }
 
+/** Code « système » (fichiers, réseau, processus, réflexion…) : signalé aux autres joueurs du store */
+export const DANGER_RE = /\b(System\s*\.\s*exit|Runtime|ProcessBuilder|Class\s*\.\s*forName|java\s*\.\s*(io|nio|net)|reflect|URLClassLoader|Unsafe)\b/;
+
 /** Vérification 1 : problèmes détectés pendant la frappe (sans compiler) */
 export function checkJava(code: string, params: CardParam[] = []): CodeIssue[] {
   const issues: CodeIssue[] = [];
@@ -31,8 +34,8 @@ export function checkJava(code: string, params: CardParam[] = []): CodeIssue[] {
       const close = DEV_FUNCTIONS.map((f) => ({ f, d: distance(f.name.toLowerCase(), name.toLowerCase()) })).filter((x) => x.d <= 2).sort((a, c) => a.d - c.d)[0]?.f;
       issues.push({ line: i + 1, col, endCol: col + name.length, severity: 'warning', message: close ? `Fonction inconnue « ${name} » : vouliez-vous « ${close.name} » ?` : `Fonction inconnue « ${name} » (voir l’autocomplétion : Ctrl+Espace)` });
     }
-    const danger = /\b(System\s*\.\s*exit|Runtime|ProcessBuilder|Class\s*\.\s*forName|java\s*\.\s*(io|nio|net)|reflect)\b/.exec(l);
-    if (danger) issues.push({ line: i + 1, col: danger.index + 1, endCol: danger.index + danger[0].length + 1, severity: 'warning', message: 'Code système (fichiers, réseau, processus…) : il sera signalé comme « Java personnalisé » aux autres joueurs du store.' });
+    const danger = DANGER_RE.exec(l);
+    if (danger) issues.push({ line: i + 1, col: danger.index + 1, endCol: danger.index + danger[0].length + 1, severity: 'warning', message: 'Code système (fichiers, réseau, processus…) : il sera signalé aux autres joueurs du store (« ☕ Java libre » + avertissement).' });
     const t = l.trim();
     const next = (lines[i + 1] || '').trim();
     if (t && /[\w)"\]]$/.test(t) && !/^(if|else|for|while|do|try|catch|finally|switch|case|default)\b/.test(t) && !/^[.+\-*/&|?:]/.test(next) && !/[,(]$/.test(t) && !/^\{/.test(next)) {

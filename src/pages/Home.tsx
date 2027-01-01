@@ -7,7 +7,9 @@ import { BUILTIN_PRESETS } from '../lib/presets';
 import { api, isDesktop, type JdkInfo } from '../api';
 import { toRegistryName } from '../generator';
 import { Badge, Btn, Card, Choice, Field, Modal, TextInput } from '../components/ui';
-import type { ElementType, Loader } from '../types';
+import type { ElementType, Loader, ModProject } from '../types';
+import { JavaWarning } from '../components/JavaWarning';
+import { projectCode, type CodeInfo } from '../lib/codeSafety';
 
 export function NewProjectModal({ onClose, template }: { onClose: () => void; template?: 'empty' | 'demo' }) {
   const { createProject, addElement } = useStore();
@@ -69,10 +71,18 @@ export default function Home() {
   const [jdks, setJdks] = useState<JdkInfo[] | null>(null);
   useEffect(() => { if (isDesktop) api.listJava().then(setJdks).catch(() => {}); }, []);
 
+  const [javaWarn, setJavaWarn] = useState<{ p: ModProject; info: CodeInfo } | null>(null);
   const importFile = async () => {
     try {
       const p = await api.importProjectFile();
       if (!p) return;
+      const info = projectCode(p);
+      if (info.java.length) return setJavaWarn({ p, info });
+      await doImport(p);
+    } catch (e: any) { toast(e.message, 'error'); }
+  };
+  const doImport = async (p: ModProject) => {
+    try {
       const copy = await importProject(p, false);
       openProject(copy.id);
       toast('Projet importé', 'success');
@@ -84,7 +94,7 @@ export default function Home() {
       <section className="hero">
         <div>
           <h1>Créez vos mods Minecraft <span className="grad">sans écrire de code</span></h1>
-          <p>Blocs, minerais, créatures, biomes, structures, menus et fonctionnalités : tout se fait en cliquant, en dessinant et en assemblant des blocs de programmation. L’app génère un vrai mod Forge / NeoForge, le teste dans Minecraft et le publie.</p>
+          <p>Blocs, minerais, créatures, biomes, structures, menus et fonctionnalités : tout se fait en cliquant, en dessinant et en assemblant des blocs de programmation. L’app génère un vrai mod NeoForge, Forge ou Fabric, le teste dans Minecraft et le publie. Envie d’aller plus loin ? Écrivez vos propres cartes en Python, JavaScript ou Java (mode DEVELOPER).</p>
           <div className="row gap-s wrap">
             <Btn kind="primary" icon={<Plus size={18} />} onClick={() => setModal('empty')}>Nouveau mod</Btn>
             <Btn icon={<Sparkles size={18} />} onClick={() => setModal('demo')}>Mod de démonstration</Btn>
@@ -132,6 +142,7 @@ export default function Home() {
         </div>
       </div>
       {modal && <NewProjectModal template={modal} onClose={() => setModal(null)} />}
+      {javaWarn && <JavaWarning what={`Le projet « ${javaWarn.p.name} »`} info={javaWarn.info} confirmLabel="Importer quand même" onCancel={() => setJavaWarn(null)} onConfirm={() => { doImport(javaWarn.p); setJavaWarn(null); }} />}
     </div>
   );
 }
