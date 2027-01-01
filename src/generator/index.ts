@@ -3,7 +3,7 @@ import { familyOf, type Family } from '../lib/versions';
 import { api, type Api } from './family';
 import { cardMethod, codeFor, compileCardHats, compileWorkspace, paramVar, setCardContext, setModId, setVariables, type CardInfo, type HatCode } from './script';
 import { cardKindInfo, paramTypeInfo } from '../lib/cards';
-import { cardCodeJava, modScriptJava } from './devcode';
+import { cardCodeJava, fillLineMaps, modScriptJava } from './devcode';
 import { modEventsJava } from './globalEvents';
 import { FABRIC_UNSUPPORTED_EVENTS } from '../blockly/spec';
 import { blockAnimateTick, itemEffects, mcmeta, mobEffectsCode, modEffectsJava } from './effects';
@@ -1565,7 +1565,7 @@ ${A.clientTick.guard}${keyMenus.map((m) => `        while (ModClientSetup.KEY_${
   // ------------------------------------------------------------------ Effets & cartes personnalisées
   java('ModEffects.java', modEffectsJava(PKG));
   java('ModVars.java', modVarsJava(PKG, MOD, A.v121));
-  java('ModScript.java', modScriptJava(PKG, p.variables));
+  java('ModScript.java', modScriptJava(PKG, p.variables, MOD));
   {
     const scriptClasses: string[] = [];
     const methods = cardEls.map((c) => {
@@ -1637,7 +1637,7 @@ ${fallback}    }`;
     });
     setCardContext(cardInfos);
   setVariables(p.variables);
-    java('ModCards.java', `package ${PKG};
+    java('ModCards.java', fillLineMaps(`package ${PKG};
 ${scriptClasses.length ? `
 // Types utilisables dans les cartes écrites en Java (mode DEVELOPER)
 import java.util.List;
@@ -1652,7 +1652,7 @@ ${methods.join('\n\n')}
 ${scriptClasses.length ? '\n' + scriptClasses.join('\n\n') + '\n' : ''}
     private ModCards() {}
 }
-`);
+`));
   }
 
   // ------------------------------------------------------------------ Classe principale

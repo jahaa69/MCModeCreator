@@ -268,6 +268,51 @@ export const BUILTIN_PRESETS: Preset[] = [
       act('act_particle', { PARTICLE: 'minecraft:heart', TARGET: 'entity' }),
     ))),
   }),
+  // Cartes DEVELOPER (écrites en code)
+  P('card', 'Frappe du tonnerre (Java)', 'DEVELOPER · Java : foudroie les créatures autour et compte les touchées', {
+    ...defaultCard(), kind: 'action', label: 'frappe du tonnerre', color: '#ffca28', params: [{ name: 'puissance', type: 'number' }],
+    mode: 'code', language: 'java', code: [
+      '// Foudroie toutes les créatures (pas les joueurs) dans un rayon de 8 blocs',
+      'int touches = 0;',
+      'for (Entity e : entitiesNear("*", 8)) {',
+      '    if (isPlayer(e)) continue;   // on épargne les joueurs',
+      '    lightning(e);',
+      '    damage(e, puissance);',
+      '    touches++;',
+      '}',
+      'if (exists(player)) sendMessage(player, "⚡ " + touches + " créature(s) foudroyée(s) !");',
+      '',
+    ].join('\n'),
+  }),
+  P('card', 'Soin de zone (Python)', 'DEVELOPER · Python : soigne les joueurs proches et leur donne de la régénération', {
+    ...defaultCard(), kind: 'action', label: 'soin de zone', color: '#66bb6a', params: [{ name: 'rayon', type: 'number' }],
+    mode: 'code', language: 'python', code: [
+      '# Soigne tous les joueurs dans le rayon choisi',
+      'soignes = 0',
+      'for p in entitiesNear("minecraft:player", rayon):',
+      '    heal(p, 6)',
+      '    addEffect(p, "minecraft:regeneration", 5, 1)',
+      '    particles(p, "minecraft:heart")',
+      '    soignes += 1',
+      'broadcast(f"💚 {soignes} joueur(s) soigné(s)")',
+      '',
+    ].join('\n'),
+  }),
+  P('card', 'Attaque critique (JavaScript)', 'DEVELOPER · JavaScript : valeur de dégâts, doublée accroupi, 25 % de coup critique', {
+    ...defaultCard(), kind: 'value', label: 'dégâts critiques', color: '#ef5350', params: [{ name: 'base', type: 'number' }],
+    mode: 'code', language: 'javascript', code: [
+      '// Renvoie les dégâts à infliger (utilisez la carte dans « infliger … dégâts »)',
+      'let degats = base;',
+      'if (exists(player) && isSneaking(player)) degats = degats * 2;',
+      'if (chance(25)) {',
+      '  degats += 5;',
+      '  if (exists(target)) particles(target, "minecraft:crit");',
+      '  if (exists(player)) showTitle(player, "CRITIQUE !");',
+      '}',
+      'return degats;',
+      '',
+    ].join('\n'),
+  }),
   // ---------------------------------------------------------------- Fonctionnalités
   P('script', 'Message de bienvenue', 'Accueille chaque joueur et lui donne du pain', { ...defaultScript() }, {
     workspace: ws(hat('ev_player_join', {}, act('act_message', { TEXT: 'Bienvenue {player} !', TARGET: 'player' }), act('act_give', { COUNT: 3, ITEM: 'minecraft:bread', TARGET: 'player' }))),

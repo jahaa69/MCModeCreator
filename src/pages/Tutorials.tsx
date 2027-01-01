@@ -6,6 +6,11 @@ import { BUILTIN_PRESETS, act, fx, hat, iff, n, ws } from '../lib/presets';
 import { generateAnimatedTexture, generateMachineFront, generateTexture, generateMobTexture } from '../lib/textures';
 import { uid } from '../lib/defaults';
 import { Btn } from '../components/ui';
+import DevDocs, { LevelBadge, LEVELS, type DocLevel } from '../components/DevDocs';
+import { extraFor, TUTO_LEARN } from './tutoExtras';
+
+const CODE_CARD = `# Soigne le joueur et repousse les zombies proches\nheal(player, force)\nparticles(player, "minecraft:heart")\nfor zombie in entitiesNear("minecraft:zombie", 6):\n    push(zombie, 0, 1, 0)\nsendMessage(player, f"💚 +{force} points de vie")\n`;
+
 
 interface Step {
   title: string;
@@ -438,7 +443,60 @@ export const TUTORIALS: Tutorial[] = [
       testStep(<>Nouveau monde, puis <code>/locate structure {'<id du mod>'}:cabane_au_tresor</code>. Ouvrez le coffre : son contenu change à chaque cabane. Avec la carte au trésor en main, clic droit pour construire la cabane devant vous.</>),
     ],
   },
+  {
+    id: 'code-card', title: 'Ma première carte en code', emoji: '🐍', level: 'Avancé', duration: '10 min',
+    intro: 'Écrire le contenu d’une carte en Python (mode DEVELOPER) : suggestions, erreurs expliquées, puis l’utiliser avec une baguette.',
+    steps: [
+      projectStep,
+      {
+        title: 'Créer une carte', visual: '🃏',
+        body: <>Ajoutez un élément <b>🃏 Carte</b> nommé <b>Soin en code</b>. Type : <b>⚡ Action</b> (elle fait quelque chose). Ajoutez un paramètre <b>force</b> de type <b>nombre</b> : ce sera le nombre de points de vie rendus.</>,
+        doIt: () => {
+          ensureProject();
+          let e = find(S().current, 'card', 'Soin en code');
+          if (!e) e = S().addElement('card', undefined, 'Soin en code');
+          if (!(e.data.params || []).length) S().updateElementData(e.id, { kind: 'action', label: 'soin en code', color: '#66bb6a', params: [{ name: 'force', type: 'number' }] });
+          select(e);
+        },
+        done: (p) => !!find(p, 'card', 'Soin en code'),
+      },
+      {
+        title: 'Passer en mode code (Python)', visual: '🐍',
+        body: <>Dans l’onglet <b>Ma carte</b>, rubrique « Comment écrire le contenu », choisissez <b>🐍 En Python (DEVELOPER)</b>. Un onglet <b>Code (Python)</b> apparaît, avec un code de départ commenté.</>,
+        doIt: () => { const e = find(S().current, 'card', 'Soin en code'); if (e) { if (e.data.mode !== 'code') S().updateElementData(e.id, { mode: 'code', language: 'python', code: '# Votre carte en Python\nheal(player, force)\n' }); select(e); } },
+        done: (p) => find(p, 'card', 'Soin en code')?.data.mode === 'code',
+      },
+      {
+        title: 'Écrire le code', visual: '⌨️',
+        body: <>Ouvrez l’onglet <b>Code (Python)</b> et écrivez le programme illustré au-dessus (ou cliquez sur « Faire pour moi »). Les mots <code>player</code>, <code>entity</code>, <code>target</code> sont déjà prêts ; <code>force</code> est votre paramètre. Le bouton <b>📚 Documentation</b> de l’éditeur liste toutes les fonctions, avec des exemples à insérer.</>,
+        doIt: () => { const e = find(S().current, 'card', 'Soin en code'); if (e) { S().updateElementData(e.id, { mode: 'code', language: 'python', code: CODE_CARD }); select(e); } },
+        done: (p) => /entitiesNear/.test(find(p, 'card', 'Soin en code')?.data.code || ''),
+      },
+      {
+        title: 'Comprendre une erreur', visual: '🐞',
+        body: <>Essayez : effacez une parenthèse fermante. Un <b>trait rouge</b> apparaît et le compteur passe à « ❌ 1 erreur ». Survolez le trait : l’explication est en français (« parenthèse non fermée », « vouliez-vous dire heal ? »…). Remettez la parenthèse : « ✔ aucun problème détecté ».</>,
+      },
+      {
+        title: 'Utiliser la carte dans les blocs', visual: '🪄',
+        body: <>Créez un objet <b>Baguette de soin</b>. Dans son onglet <b>Comportement</b>, glissez « 🪄 quand l’objet est utilisé », puis, depuis la catégorie <b>🃏 Mes cartes</b>, la carte <b>soin en code</b> avec <b>force = 6</b>.</>,
+        doIt: () => {
+          ensureProject();
+          const card = find(S().current, 'card', 'Soin en code');
+          let e = find(S().current, 'item', 'Baguette de soin');
+          if (!e) e = S().addElement('item', preset('item', 'Gemme'), 'Baguette de soin');
+          if (card) S().updateElement(e.id, { texture: generateTexture('solid', '#a5d6a7', 5), workspace: ws(hat('ev_item_use', {}, act('card_call_' + card.registryName, {}, { P_force: n(6) }))) });
+          select(e);
+        },
+        done: (p) => !!find(p, 'item', 'Baguette de soin')?.workspace?.blocks?.blocks?.length,
+      },
+      testStep(<>Prenez la baguette (<code>/give @s</code> + Tab), faites un clic droit près d’un zombie : vous êtes soigné et il est repoussé. Si un problème arrive pendant la partie (ex. une cible absente), le jeu ne plante pas : un message « ⚠ Carte « soin en code », ligne N » explique quoi corriger.</>),
+    ],
+  },
 ];
+
+/** Niveau d'un tutoriel : 🟢 débutant, 🟡 intermédiaire, 🔴 avancé (code) */
+const tutoLevel = (t: Tutorial): DocLevel => (t.level === 'Débutant' ? 1 : t.level === 'Intermédiaire' ? 2 : 3);
+const LEVEL_TITLES: Record<DocLevel, string> = { 1: 'Débutant — premiers pas', 2: 'Intermédiaire — combiner les éléments', 3: 'Avancé — mode DEVELOPER (code)' };
 
 export default function TutorialsPage() {
   const { current } = useStore();
@@ -449,25 +507,46 @@ export default function TutorialsPage() {
   const step = Math.max(0, Math.min(tutorial?.step ?? 0, (active?.steps.length ?? 1) - 1));
   const setActive = (x: Tutorial | null) => setTutorial(x ? { id: x.id, step: 0 } : null);
   const setStep = (i: number) => active && setTutorial({ id: active.id, step: i });
+  const [tab, setTab] = useState<'tutos' | 'docs'>('tutos');
 
   if (!active) return (
     <div className="page">
       <h1>Tutoriels</h1>
-      <p className="muted">Des guides pas à pas, cliquables. Chaque étape peut être faite à la main… ou avec le bouton <b>« Faire pour moi »</b> pour voir le résultat.</p>
-      <div className="tuto-grid">
-        {TUTORIALS.map((t) => (
-          <button key={t.id} className="tuto-card" onClick={() => setActive(t)}>
-            <span className="tuto-emoji">{t.emoji}</span>
-            <strong>{t.title}</strong>
-            <span className="muted small">{t.intro}</span>
-            <span className="tuto-meta">{t.level} · {t.duration} · {t.steps.length} étapes</span>
-          </button>
-        ))}
+      <div className="tuto-tabs">
+        <button className={`chip ${tab === 'tutos' ? 'active' : ''}`} onClick={() => setTab('tutos')}>🎓 Tutoriels pas à pas</button>
+        <button className={`chip ${tab === 'docs' ? 'active' : ''}`} onClick={() => setTab('docs')}>💻 Documentation développeur (code)</button>
       </div>
+      {tab === 'docs' ? <>
+        <p className="muted">Tout pour écrire des cartes en <b>Python</b>, <b>JavaScript</b> ou <b>Java</b> : guide, syntaxe, toutes les fonctions avec exemples, débogage. Les sujets sont classés par catégorie et par difficulté ({([1, 2, 3] as DocLevel[]).map((l) => `${LEVELS[l].dot} ${LEVELS[l].label.toLowerCase()}`).join(', ')}).</p>
+        <div className="docs-page"><DevDocs /></div>
+      </> : <>
+        <p className="muted">Des guides pas à pas, cliquables. Chaque étape peut être faite à la main… ou avec le bouton <b>« Faire pour moi »</b> pour voir le résultat. Commencez par les tutoriels 🟢 : les suivants réutilisent ce qu’ils apprennent.</p>
+        {([1, 2, 3] as DocLevel[]).map((lvl) => {
+          const list = TUTORIALS.filter((t) => tutoLevel(t) === lvl);
+          if (!list.length) return null;
+          return (
+            <section key={lvl}>
+              <div className="tuto-level-head"><h2>{LEVEL_TITLES[lvl]}</h2><LevelBadge level={lvl} /></div>
+              <div className="tuto-grid">
+                {list.map((t) => (
+                  <button key={t.id} className="tuto-card" onClick={() => setActive(t)}>
+                    <span className="tuto-emoji">{t.emoji}</span>
+                    <strong>{t.title}</strong>
+                    <span className="muted small">{t.intro}</span>
+                    {TUTO_LEARN[t.id] && <span className="tuto-learn">🎯 Vous apprendrez : {TUTO_LEARN[t.id]}</span>}
+                    <span className="tuto-meta">{LEVELS[lvl].dot} {t.level} · {t.duration} · {t.steps.length} étapes</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          );
+        })}
+      </>}
     </div>
   );
 
   const s = active.steps[step];
+  const extra = extraFor(active.id, s.title);
   const doneCount = active.steps.filter((x) => x.done?.(current)).length;
   return (
     <div className="page tuto">
@@ -475,7 +554,7 @@ export default function TutorialsPage() {
         <Btn kind="ghost" icon={<ArrowLeft size={15} />} onClick={() => setActive(null)}>Tous les tutoriels</Btn>
         <span className="muted">{doneCount}/{active.steps.filter((x) => x.done).length} étapes validées</span>
       </div>
-      <h1>{active.emoji} {active.title}</h1>
+      <h1>{active.emoji} {active.title} <LevelBadge level={tutoLevel(active)} /></h1>
       <div className="tuto-layout">
         <ol className="tuto-steps">
           {active.steps.map((x, i) => (
@@ -486,9 +565,15 @@ export default function TutorialsPage() {
           ))}
         </ol>
         <div className="tuto-step">
-          <div className="tuto-visual">{s.visual}</div>
+          {extra?.pic ? <div className="tuto-pic">{extra.pic}</div> : <div className="tuto-visual">{s.visual}</div>}
           <h2>Étape {step + 1} — {s.title}</h2>
           <p className="tuto-body">{s.body}</p>
+          {(extra?.tips?.length || extra?.warn?.length) ? (
+            <div className="tuto-tips">
+              {extra.tips?.map((t, i) => <div key={'t' + i} className="doc-note">💡 {t}</div>)}
+              {extra.warn?.map((t, i) => <div key={'w' + i} className="doc-note warn">⚠ {t}</div>)}
+            </div>
+          ) : null}
           <div className="row gap-s">
             {s.doIt && <Btn kind="primary" icon={<Wand2 size={15} />} onClick={() => { s.doIt!(); }}>Faire pour moi</Btn>}
             {current && <Btn icon={<Play size={15} />} onClick={() => S().go('editor')}>Voir dans l’éditeur</Btn>}

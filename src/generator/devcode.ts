@@ -20,7 +20,7 @@ export function devParamName(name: string): string {
   return n;
 }
 
-export function modScriptJava(PKG: string, variables: ModVariable[] = []): string {
+export function modScriptJava(PKG: string, variables: ModVariable[] = [], modId = 'mcmod'): string {
   const fns = DEV_FUNCTIONS.map((f) => {
     const ret = f.returns.replace('List<', 'java.util.List<');
     return `    /** ${f.doc.replace(/\*\//g, '')} */\n    protected ${ret} ${f.name}(${f.params.map((p) => `${p.type.replace('List<', 'java.util.List<')} ${p.name}`).join(', ')}) {\n        ${f.java}\n    }`;
@@ -79,6 +79,37 @@ ${vars || '        // (aucune variable)'}
         if (v != null) ModVars.set(ctx, (int) v[1], varOwner(v, owner), (String) v[0], (boolean) v[2], value);
     }
 
+    // ---- Erreur pendant le jeu dans une carte en code : message clair (carte + ligne), le jeu continue
+    private static final Map<String, Long> LAST_ERROR = new HashMap<>();
+
+    /** lines = { 1re ligne Java du code } (Java) ou { 1re ligne, ligne utilisateur de chaque ligne Java… } (JavaScript / Python) */
+    public static void cardError(ModContext ctx, String card, String cls, int[] lines, Throwable t) {
+        int line = -1;
+        for (StackTraceElement el : t.getStackTrace()) {
+            if (!el.getClassName().endsWith("$" + cls) || el.getLineNumber() < lines[0]) continue;
+            int i = el.getLineNumber() - lines[0];
+            line = lines.length == 1 ? i + 1 : i + 1 < lines.length ? lines[i + 1] : -1;
+            if (line > 0) break;
+        }
+        String why = t instanceof NullPointerException ? "quelque chose est vide (null) : une entité, un joueur ou une cible absente ? Testez-la avec exists(...) avant"
+            : t instanceof ArithmeticException ? "calcul impossible (division par zéro ?)"
+            : t instanceof StackOverflowError ? "une fonction s'appelle elle-même sans fin"
+            : t instanceof ClassCastException ? "une valeur n'a pas le type attendu (nombre / texte / entité)"
+            : t instanceof IndexOutOfBoundsException ? "élément de liste introuvable (liste trop courte ?)"
+            : t instanceof NumberFormatException ? "ce texte n'est pas un nombre"
+            : t.getClass().getSimpleName() + (t.getMessage() != null ? " : " + t.getMessage() : "");
+        String text = "⚠ Carte « " + card + " »" + (line > 0 ? ", ligne " + line : "") + " : " + why;
+        org.slf4j.LoggerFactory.getLogger("${modId}").error(text, t);
+        long now = System.currentTimeMillis();
+        Long last = LAST_ERROR.get(card);
+        if (last != null && now - last < 5000) return; // pas plus d'un message toutes les 5 s par carte
+        LAST_ERROR.put(card, now);
+        if (ctx.level == null || ctx.level.isClientSide()) return;
+        net.minecraft.network.chat.Component msg = net.minecraft.network.chat.Component.literal(text + " (le reste de la carte est ignoré cette fois)");
+        if (ctx.player != null) ctx.player.sendSystemMessage(msg);
+        else if (ctx.level.getServer() != null) ctx.level.getServer().getPlayerList().broadcastSystemMessage(msg, false);
+    }
+
     protected double varInitNum(String name) { Object[] v = VARS.get(name); return v != null && v[4] instanceof Double d ? d : 0.0; }
     protected String varInitText(String name) { Object[] v = VARS.get(name); return v != null && v[4] instanceof String s ? s : ""; }
     protected boolean varInitFlag(String name) { Object[] v = VARS.get(name); return v != null && v[4] instanceof Boolean b && b; }
@@ -118,10 +149,46 @@ ${CODE_MARK} card=${reg} name=${JSON.stringify(name)}
 ${code}
         }
 ${fb ? `        return ${fb};\n` : ''}        }${methods ? '\n\n' + methods : ''}
+
+        /** Lignes de votre code (messages d'erreur en jeu) ; rempli par fillLineMaps */
+        static final int[] MCM_LINES = { ${LINES_MARK} };
     }`;
   const args = paramVars.join(', ');
   const newRun = `new ${cls}(ctx).run(${args})`;
-  const call = d.kind === 'timer' ? `            if (!${newRun}) return false;\n`
-    : ret === 'void' ? `            ${newRun};\n` : `            if (true) return ${newRun};\n`;
+  const inner = d.kind === 'timer' ? `if (!${newRun}) return false;`
+    : ret === 'void' ? `${newRun};` : `if (true) return ${newRun};`;
+  // une erreur pendant le jeu (entité absente, division par zéro…) : message au joueur + journal, le jeu continue
+  const onError = d.kind === 'timer' ? ' return false;' : ret === 'void' ? '' : ` return ${fb};`;
+  const call = `            try {
+                ${inner}
+            } catch (Throwable mcmErr) {
+                ModScript.cardError(ctx, ${JSON.stringify(name)}, "${cls}", ${cls}.MCM_LINES, mcmErr);${onError}
+            }
+`;
   return { cls: classJava, call, errors };
+}
+
+const LINES_MARK = '/*mcm-lines*/';
+
+/** Remplit MCM_LINES de chaque classe de carte en code (après assemblage de ModCards.java : les numéros de ligne sont connus).
+ *  Le remplacement se fait sur une seule ligne : aucune ligne du fichier ne bouge. */
+export function fillLineMaps(java: string): string {
+  const lines = java.split('\n');
+  let start = -1;
+  let map: number[] = [];
+  let cur = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    if (l.startsWith(CODE_MARK)) { start = i + 2; map = []; cur = 0; continue; }
+    if (start < 0) continue;
+    if (l.includes(LINES_MARK)) {
+      lines[i] = l.replace(LINES_MARK, map.some((x) => x > 0) ? [start, ...map].join(', ') : String(start));
+      start = -1;
+      continue;
+    }
+    const m = l.match(/\/\*@(\d+)\*\//);
+    if (m) cur = Number(m[1]);
+    map.push(cur);
+  }
+  return lines.join('\n');
 }

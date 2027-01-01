@@ -519,3 +519,58 @@ img.item-icon { background: transparent; }
 .code-main { flex: 1; display: flex; min-height: 0; position: relative; }
 .code-host { flex: 1; min-width: 0; }
 .code-main .dict-panel { position: static; width: 360px; border-left: 1px solid var(--line); }
+
+/* Documentation développeur (DevDocs) : listes déroulantes par catégorie + niveaux */
+.docs { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--panel, #1b1e26); }
+.docs-bar { border-bottom: 1px solid var(--line); }
+.docs-list { flex: 1; overflow: auto; min-height: 0; padding: 6px 8px 14px; }
+.doc-cat { border: 1px solid var(--line); border-radius: 9px; margin: 6px 0; background: #ffffff05; }
+.doc-cat > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; cursor: pointer; font-weight: 700; }
+.doc-intro { margin: 0 12px 6px; }
+.doc-topic { border-top: 1px solid var(--line); }
+.doc-topic > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 12px; cursor: pointer; }
+.doc-topic > summary:hover, .doc-cat > summary:hover { background: #ffffff08; }
+.doc-body { padding: 4px 14px 12px; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; line-height: 1.5; }
+.doc-body p { margin: 0; }
+.doc-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.doc-code-wrap { position: relative; }
+.doc-code { margin: 0; background: #12141a; border: 1px solid var(--line); border-radius: 7px; padding: 9px 11px; white-space: pre-wrap; word-break: break-word; font-family: Consolas, 'Cascadia Mono', monospace; font-size: 12.5px; color: #d7dcea; }
+.doc-code-btns { display: flex; gap: 6px; justify-content: flex-end; margin-top: 4px; }
+.doc-table { border-collapse: collapse; width: 100%; }
+.doc-table td { border-top: 1px solid var(--line); padding: 6px 6px; vertical-align: top; }
+.doc-table td:first-child { white-space: nowrap; font-weight: 600; }
+.doc-note { background: #5fbf4a14; border-left: 3px solid #5fbf4a; border-radius: 6px; padding: 7px 10px; }
+.doc-note.warn { background: #ffb74d14; border-left-color: #ffb74d; }
+.lvl { font-size: 11.5px; font-weight: 700; white-space: nowrap; border-radius: 999px; padding: 1px 8px; border: 1px solid var(--line); }
+.lvl-1 { color: #9be38a; } .lvl-2 { color: #ffd54f; } .lvl-3 { color: #ff8a80; }
+.docs-page { height: calc(100vh - 190px); min-height: 480px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.docs-panel { width: 420px; }
+
+/* Illustrations des tutoriels (TutoPics) */
+.pic { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pic figcaption { font-size: 12.5px; color: var(--muted); text-align: center; }
+.pic-blocks { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; background: #12141a; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.pic-block { color: #fff; font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 5px; box-shadow: inset 0 -2px 0 #0003; white-space: nowrap; }
+.pic-block.hat { border-radius: 14px 14px 5px 5px; padding-top: 9px; }
+.pic-ui { display: flex; flex-wrap: wrap; gap: 6px; background: #12141a; border: 1px solid var(--line); border-radius: 10px; padding: 10px; justify-content: center; }
+.pic-btn { font-size: 12.5px; padding: 5px 10px; border-radius: 7px; background: #232733; border: 1px solid var(--line); color: var(--text); }
+.pic-btn.on { border-color: #5fbf4a; box-shadow: 0 0 0 3px #5fbf4a55; background: #2c3a2a; }
+.pic-code { min-width: 280px; max-width: 100%; background: #12141a; border: 1px solid var(--line); border-radius: 10px; padding: 6px 0 8px; font-family: Consolas, 'Cascadia Mono', monospace; font-size: 12.5px; text-align: left; }
+.pic-code-title { font-family: inherit; font-size: 11.5px; color: var(--muted); padding: 0 10px 6px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.pic-code-line { display: flex; gap: 10px; padding: 0 12px 0 0; white-space: pre; }
+.pic-ln { width: 26px; text-align: right; color: #5c6477; user-select: none; }
+.pic-err { text-decoration: underline wavy #ff5252; text-underline-offset: 3px; }
+.pic-flow { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; }
+.pic-flow-item { display: inline-flex; align-items: center; gap: 4px; }
+.pic-chip { background: #232733; border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; font-size: 12.5px; }
+.pic-arrow { color: var(--muted); }
+.pic-grid { display: grid; gap: 1px; background: #0006; padding: 2px; border-radius: 4px; }
+.pic-grid span { width: 14px; height: 14px; }
+.tuto-tips { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 12px; }
+.tuto-tabs { display: flex; gap: 6px; margin: 8px 0 14px; }
+.tuto-level-head { display: flex; align-items: center; gap: 10px; margin: 18px 0 8px; }
+.tuto-level-head h2 { margin: 0; font-size: 17px; }
+.tuto-learn { font-size: 12px; color: #b6f0a8; }
+.tuto-pic { display: flex; justify-content: center; margin-bottom: 10px; }
+.docs .dict-head > strong { margin-right: auto; }
+.doc-table td:first-child { width: 1%; padding-right: 14px; }

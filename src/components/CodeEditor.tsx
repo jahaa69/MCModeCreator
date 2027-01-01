@@ -1,7 +1,7 @@
 // Éditeur de code du mode DEVELOPER (Monaco, le moteur de VS Code, embarqué hors ligne).
 // Autocomplétion, info-bulles et vérifications pendant la frappe viennent de src/catalog/devapi.ts.
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen } from 'lucide-react';
+import { BookOpen, GraduationCap } from 'lucide-react';
 import * as monaco from 'monaco-editor/editor/editor.api.js';
 // editor.api.js ne contient AUCUNE fonctionnalité (suggestions Ctrl+Espace, survol,
 // aide des paramètres, snippets, recherche…) : on les enregistre toutes.
@@ -16,6 +16,7 @@ import { DEV_FUNCTIONS, DEV_VARIABLES, devSignature } from '../catalog/devapi';
 import { checkJava, type CodeIssue } from '../catalog/devcheck';
 import { pickerOptions } from './McPicker';
 import Dictionary from './Dictionary';
+import DevDocs from './DevDocs';
 import type { DictEntry } from '../catalog/dictionary';
 import type { CardParam, ModProject } from '../types';
 import { paramTypeInfo } from '../lib/cards';
@@ -25,26 +26,8 @@ import { devParamName } from '../generator/devcode';
 
 /** Contexte courant (projet + paramètres de la carte) lu par les fournisseurs Monaco, enregistrés une seule fois */
 const current: { project: ModProject | null; params: CardParam[] } = { project: null, params: [] };
-export type DevLanguage = 'java' | 'javascript' | 'python';
-
-/** Exemple de l'API (écrit en Java) converti en Python */
-export function toPyExample(java: string): string {
-  return java
-    .replace(/\bfor \((?:Entity|Player) (\w+) : (.*)\) (.*)$/, 'for $1 in $2: $3')
-    .replace(/\bif \((.*)\) ([a-zA-Z]\w*\(.*)$/, 'if $1: $2')
-    .replace(/\b(?:double|int|String|boolean|Entity|Player) (\w+) = /g, '$1 = ')
-    .replace(/later\((\d+), \(\) -> (.*)\);$/, 'later($1, lambda: $2)')
-    .replace(/\btrue\b/g, 'True').replace(/\bfalse\b/g, 'False').replace(/ && /g, ' and ').replace(/ \|\| /g, ' or ').replace(/!(\w)/g, 'not $1')
-    .replace(/;$/gm, '').replace(/;(\s)/g, '$1');
-}
-
-/** Exemple de l'API (écrit en Java) converti en JavaScript */
-export function toJsExample(java: string): string {
-  return java
-    .replace(/\bfor \((?:Entity|Player) (\w+) : /g, 'for (const $1 of ')
-    .replace(/\b(?:double|int|String|boolean|Entity|Player) (\w+) = /g, 'let $1 = ')
-    .replace(/\) -> /g, ') => ');
-}
+import { toJsExample, toPyExample, type DevLanguage } from '../catalog/devexamples';
+export { toJsExample, toPyExample, type DevLanguage };
 
 let registered = false;
 function registerJavaHelpers() {
@@ -175,7 +158,8 @@ export default function CodeEditor({ value, onChange, project, params, returns, 
   current.project = project;
   current.params = params;
   const [issues, setIssues] = useState<CodeIssue[]>([]);
-  const [dictOpen, setDictOpen] = useState(false);
+  const [panel, setPanel] = useState<'' | 'dict' | 'docs'>('');
+  const dictOpen = panel !== '';
 
   useEffect(() => {
     registerJavaHelpers();
@@ -216,6 +200,16 @@ export default function CodeEditor({ value, onChange, project, params, returns, 
     ed.focus();
   };
 
+  /** Insère un exemple de la documentation (sur une nouvelle ligne si le curseur n'est pas en début de ligne) */
+  const insertDoc = (text: string) => {
+    const ed = edRef.current;
+    const sel = ed?.getSelection();
+    if (!ed || !sel) return;
+    const before = ed.getModel()?.getLineContent(sel.startLineNumber).slice(0, sel.startColumn - 1) || '';
+    ed.executeEdits('docs', [{ range: sel, text: (before.trim() ? '\n' : '') + text + '\n', forceMoveMarkers: true }]);
+    ed.focus();
+  };
+
   const errors = issues.filter((x) => x.severity === 'error').length;
   const warnings = issues.filter((x) => x.severity === 'warning').length;
   return (
@@ -228,11 +222,13 @@ export default function CodeEditor({ value, onChange, project, params, returns, 
           {' '}· <b>Ctrl+Espace</b> : suggestions
         </span>
         <span className={`small ${errors ? 'danger' : warnings ? 'warn' : 'ok'}`}>{errors ? `❌ ${errors} erreur(s)` : warnings ? `⚠ ${warnings} avertissement(s)` : '✔ aucun problème détecté'}</span>
-        <button className={`btn btn-sm ${dictOpen ? 'btn-primary' : ''}`} onClick={() => setDictOpen(!dictOpen)}><BookOpen size={14} /> Dictionnaire</button>
+        <button className={`btn btn-sm ${panel === 'docs' ? 'btn-primary' : ''}`} onClick={() => setPanel(panel === 'docs' ? '' : 'docs')} title="Guide, syntaxe, toutes les fonctions, débogage"><GraduationCap size={14} /> Documentation</button>
+        <button className={`btn btn-sm ${panel === 'dict' ? 'btn-primary' : ''}`} onClick={() => setPanel(panel === 'dict' ? '' : 'dict')}><BookOpen size={14} /> Dictionnaire</button>
       </div>
       <div className="code-main">
         <div ref={host} className="code-host" />
-        {dictOpen && <div className="dict-panel"><Dictionary project={project} code onInsertCode={insertCode} onClose={() => setDictOpen(false)} /></div>}
+        {panel === 'dict' && <div className="dict-panel"><Dictionary project={project} code onInsertCode={insertCode} onClose={() => setPanel('')} /></div>}
+        {panel === 'docs' && <div className="dict-panel docs-panel"><DevDocs language={language} onInsert={insertDoc} onClose={() => setPanel('')} /></div>}
       </div>
     </div>
   );
