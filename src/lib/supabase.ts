@@ -2,18 +2,15 @@
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
 import type { ModProject, Preset } from '../types';
 
+// Store communautaire commun, fixé dans l'application (non modifiable par l'utilisateur).
+// Clé « publishable » : publique par conception, la sécurité repose sur les règles RLS (supabase/schema.sql).
+const SUPABASE_URL = 'https://dphmfngpzpapvxjxkluq.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_ei2z8K20AiTfNHTrvAWocw_pIu_JV3d';
+
 let client: SupabaseClient | null = null;
-let clientKey = '';
 
-/** Accepte aussi une URL copiée avec /rest/v1/ ou un / final. */
-export const cleanSupabaseUrl = (url = '') => url.trim().replace(/\/(rest|auth|storage)\/v1.*$/, '').replace(/\/+$/, '');
-
-export function getSupabase(url?: string, key?: string): SupabaseClient | null {
-  url = cleanSupabaseUrl(url); key = key?.trim();
-  if (!url || !key) return null;
-  if (client && clientKey === url + key) return client;
-  client = createClient(url, key, { auth: { persistSession: true, storageKey: 'mcmodcreator-auth' } });
-  clientKey = url + key;
+export function getSupabase(): SupabaseClient {
+  if (!client) client = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, storageKey: 'mcmodcreator-auth' } });
   return client;
 }
 

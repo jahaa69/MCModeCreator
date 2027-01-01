@@ -100,7 +100,7 @@ export const useStore = create<State>((set, get) => ({
 
   init: async () => {
     if (!isDesktop) {
-      set({ settings: { workspaceDir: '', supabaseUrl: '', supabaseAnonKey: '', githubToken: '', javaPaths: {}, theme: 'dark', ramMb: 4096 } });
+      set({ settings: { workspaceDir: '', githubToken: '', javaPaths: {}, theme: 'dark', ramMb: 4096 } });
       return;
     }
     api.on('log', (l: LogLine) => set({ logs: [...get().logs.slice(-4000), l] }));

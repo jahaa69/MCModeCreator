@@ -5,25 +5,19 @@ import { getSupabase, listMods, listVersions, deleteRemoteMod, type RemoteMod, t
 import { Badge, Btn, Card, Empty, Field, Modal, Tabs, TextInput } from '../components/ui';
 import { Community } from './Library';
 import { cmpVersion } from '../lib/versions';
+import { api, isDesktop } from '../api';
+import { WorkspacePicker } from '../components/WorkspacePicker';
 
 export default function StorePage() {
   const { settings, go } = useStore();
-  const sb = getSupabase(settings?.supabaseUrl, settings?.supabaseAnonKey);
+  const sb = getSupabase();
   const [tab, setTab] = useState<'browse' | 'mine'>('browse');
   const [email, setEmail] = useState<string | null>(null);
   useEffect(() => {
-    if (!sb) return;
     sb.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? null));
     const { data } = sb.auth.onAuthStateChange((_e, s) => setEmail(s?.user?.email ?? null));
     return () => data.subscription.unsubscribe();
   }, [sb]);
-
-  if (!sb) return (
-    <div className="page"><h1>Store</h1>
-      <Empty icon="☁️" title="Connectez votre base Supabase" text="Le store (publier, mettre à jour, télécharger des mods) utilise Supabase. Créez un projet gratuit sur supabase.com, exécutez supabase/schema.sql, puis collez l’URL et la clé anon dans les paramètres."
-        action={<Btn kind="primary" onClick={() => go('settings')}>Paramètres</Btn>} />
-    </div>
-  );
 
   return (
     <div className="page">
@@ -40,16 +34,21 @@ export default function StorePage() {
 
 function Account({ email }: { email: string | null }) {
   const { settings, toast } = useStore();
-  const sb = getSupabase(settings?.supabaseUrl, settings?.supabaseAnonKey)!;
+  const sb = getSupabase()!;
   const [open, setOpen] = useState(false);
   const [mail, setMail] = useState('');
   const [pass, setPass] = useState('');
   const [username, setUsername] = useState('');
   const [mode, setMode] = useState<'in' | 'up'>('in');
+  const [workspace, setWorkspace] = useState(settings?.workspaceDir || '');
+  useEffect(() => { if (settings?.workspaceDir && !workspace) setWorkspace(settings.workspaceDir); }, [settings?.workspaceDir]);
   if (email) return <div className="row gap-s"><span className="muted small">Connecté</span><Btn small icon={<LogOut size={14} />} onClick={() => sb.auth.signOut()}>Déconnexion</Btn></div>;
   const submit = async () => {
     const r = mode === 'in' ? await sb.auth.signInWithPassword({ email: mail, password: pass }) : await sb.auth.signUp({ email: mail, password: pass, options: { data: { username: username.trim() || 'anonyme' } } });
     if (r.error) return toast(r.error.message, 'error');
+    if (mode === 'up' && isDesktop && workspace.trim() && workspace.trim() !== settings?.workspaceDir) {
+      useStore.setState({ settings: await api.setSettings({ workspaceDir: workspace.trim() }) });
+    }
     toast(mode === 'in' ? 'Connecté' : 'Compte créé — vérifiez vos e-mails si la confirmation est activée', 'success');
     setOpen(false);
   };
@@ -60,6 +59,11 @@ function Account({ email }: { email: string | null }) {
         <Modal title={mode === 'in' ? 'Connexion' : 'Créer un compte'} onClose={() => setOpen(false)} footer={<><Btn kind="ghost" onClick={() => setMode(mode === 'in' ? 'up' : 'in')}>{mode === 'in' ? 'Créer un compte' : 'J’ai déjà un compte'}</Btn><Btn kind="primary" onClick={submit}>Valider</Btn></>}>
           <Field label="E-mail"><TextInput value={mail} onChange={setMail} /></Field>
           {mode === 'up' && <Field label="Pseudo public" help="Affiché comme auteur de vos mods (votre e-mail reste privé)"><TextInput value={username} onChange={setUsername} /></Field>}
+          {mode === 'up' && isDesktop && (
+            <Field label="Dossier de travail" help="Le dossier spécial où l’application fabrique vos mods. Gardez celui proposé si vous ne savez pas. Modifiable plus tard dans les Paramètres.">
+              <WorkspacePicker value={workspace} onChange={setWorkspace} />
+            </Field>
+          )}
           <Field label="Mot de passe"><input className="input" type="password" value={pass} onChange={(e) => setPass(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submit()} /></Field>
         </Modal>
       )}
@@ -69,7 +73,7 @@ function Account({ email }: { email: string | null }) {
 
 function MyPublications() {
   const { settings, projects, openProject, toast } = useStore();
-  const sb = getSupabase(settings?.supabaseUrl, settings?.supabaseAnonKey)!;
+  const sb = getSupabase()!;
   const [mods, setMods] = useState<RemoteMod[] | null>(null);
   const [history, setHistory] = useState<{ mod: RemoteMod; versions: RemoteVersion[] } | null>(null);
   const load = () => listMods(sb, { mine: true }).then(setMods).catch((e) => toast(e.message, 'error'));

@@ -300,8 +300,7 @@ export interface Preset {
 
 export interface Settings {
   workspaceDir: string;
-  supabaseUrl: string;
-  supabaseAnonKey: string;
+  workspaceChosen?: boolean;
   githubToken: string;
   javaPaths: Record<string, string>;
   theme: string;

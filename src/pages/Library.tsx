@@ -7,7 +7,7 @@ import type { ElementType, Preset } from '../types';
 import { ELEMENT_INFO } from '../lib/defaults';
 import { BUILTIN_PRESETS } from '../lib/presets';
 import { api, isDesktop } from '../api';
-import { getSupabase, listMods, getModProject, listRemotePresets, sharePreset, type RemoteMod } from '../lib/supabase';
+import { getSupabase, jarUrl, listMods, getModProject, listRemotePresets, sharePreset, type RemoteMod } from '../lib/supabase';
 import { Badge, Btn, Empty, Tabs } from '../components/ui';
 
 type Tab = 'mine' | 'presets' | 'community';
@@ -65,7 +65,7 @@ function Presets() {
   const { presets, refreshPresets, settings, toast } = useStore();
   const [filter, setFilter] = useState<ElementType | 'all'>('all');
   const [remote, setRemote] = useState<Preset[]>([]);
-  const sb = getSupabase(settings?.supabaseUrl, settings?.supabaseAnonKey);
+  const sb = getSupabase();
   useEffect(() => { if (sb) listRemotePresets(sb).then(setRemote).catch(() => {}); }, []);
   const all = [...presets, ...BUILTIN_PRESETS, ...remote].filter((p) => filter === 'all' || p.type === filter);
   const thumbs = useMemo(() => Object.fromEntries(all.map((p) => [p.id, p.element.texture || (p.textureGen ? presetTexture(p) : undefined)])), [all.length, filter]);
@@ -104,13 +104,12 @@ function Presets() {
 
 export function Community({ compact }: { compact?: boolean }) {
   const { settings, importProject, openProject, toast, go } = useStore();
-  const sb = getSupabase(settings?.supabaseUrl, settings?.supabaseAnonKey);
+  const sb = getSupabase();
   const [mods, setMods] = useState<RemoteMod[] | null>(null);
   const [q, setQ] = useState('');
   const [sort, setSort] = useState<'recent' | 'popular'>('popular');
   const load = () => { if (sb) listMods(sb, { search: q, sort }).then(setMods).catch((e) => { toast(e.message, 'error'); setMods([]); }); };
   useEffect(load, [sort]);
-  if (!sb) return <Empty icon="☁️" title="Supabase non configuré" text="Ajoutez l’URL et la clé de votre projet Supabase dans les paramètres pour accéder aux créations de la communauté." action={<Btn kind="primary" onClick={() => go('settings')}>Paramètres</Btn>} />;
   const download = async (m: RemoteMod, open: boolean) => {
     try {
       const p = await getModProject(sb, m.id);
@@ -146,7 +145,7 @@ export function Community({ compact }: { compact?: boolean }) {
               </div>
               <div className="row gap-xs">
                 <Btn small kind="primary" icon={<Download size={13} />} onClick={() => download(m, true)}>Ouvrir / retravailler</Btn>
-                {m.jar_path && <Btn small onClick={() => api.openExternal(`${settings!.supabaseUrl}/storage/v1/object/public/mod-files/${m.jar_path}`)}>.jar</Btn>}
+                {m.jar_path && <Btn small onClick={() => api.openExternal(jarUrl(sb!, m.jar_path!))}>.jar</Btn>}
                 {m.github_url && <Btn small onClick={() => api.openExternal(m.github_url!)}>GitHub</Btn>}
               </div>
             </div>

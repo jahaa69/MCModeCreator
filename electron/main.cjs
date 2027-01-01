@@ -22,13 +22,13 @@ const DIRS = {
 };
 const SETTINGS_FILE = () => path.join(DATA(), 'settings.json');
 
-// Store communautaire partagé par défaut (clé publishable : publique par conception, la sécurité repose sur les règles RLS)
-const SHARED_SUPABASE = { url: 'https://dphmfngpzpapvxjxkluq.supabase.co', key: 'sb_publishable_ei2z8K20AiTfNHTrvAWocw_pIu_JV3d' };
+// Dossier de travail : un dossier dédié dans le profil, hors de « Documents »
+// (les antivirus y bloquent souvent Java, ce qui empêche Gradle de compiler).
+const DEFAULT_WORKSPACE = () => path.join(os.homedir(), 'MCModCreator-Workspace');
+const OLD_DEFAULT_WORKSPACE = () => path.join(app.getPath('documents'), 'MCModCreator');
 
 const defaultSettings = () => ({
-  workspaceDir: path.join(app.getPath('documents'), 'MCModCreator'),
-  supabaseUrl: SHARED_SUPABASE.url,
-  supabaseAnonKey: SHARED_SUPABASE.key,
+  workspaceDir: DEFAULT_WORKSPACE(),
   githubToken: '',
   javaPaths: {},
   theme: 'dark',
@@ -53,9 +53,20 @@ async function writeJson(file, data) {
 }
 const safeName = (s) => String(s).replace(/[^a-zA-Z0-9_\-.]/g, '_');
 
+// Réglages que l'utilisateur ne peut pas modifier (la base du store est fixée dans l'application)
+const LOCKED_KEYS = ['supabaseUrl', 'supabaseAnonKey'];
+const stripLocked = (o) => { const c = { ...o }; for (const k of LOCKED_KEYS) delete c[k]; return c; };
+
+const isEmptyDir = (d) => { try { return fs.readdirSync(d).length === 0; } catch { return true; } };
+
 async function getSettings() {
-  const s = { ...defaultSettings(), ...(await readJson(SETTINGS_FILE(), {})) };
-  if (!s.supabaseUrl || !s.supabaseAnonKey) { s.supabaseUrl = SHARED_SUPABASE.url; s.supabaseAnonKey = SHARED_SUPABASE.key; }
+  const saved = await readJson(SETTINGS_FILE(), {});
+  const s = stripLocked({ ...defaultSettings(), ...saved });
+  if (!String(s.workspaceDir || '').trim()) s.workspaceDir = DEFAULT_WORKSPACE();
+  // Ancien dossier par défaut (Documents) jamais utilisé : on passe au nouveau dossier dédié
+  if (!saved.workspaceChosen && path.resolve(s.workspaceDir) === path.resolve(OLD_DEFAULT_WORKSPACE()) && isEmptyDir(s.workspaceDir)) {
+    s.workspaceDir = DEFAULT_WORKSPACE();
+  }
   return s;
 }
 
@@ -562,12 +573,18 @@ function handle(channel, fn) {
 function registerIpc() {
   handle('settings:get', getSettings);
   handle('settings:set', async (patch) => {
+    patch = stripLocked(patch || {});
+    if (patch.workspaceDir !== undefined) {
+      patch.workspaceDir = String(patch.workspaceDir).trim();
+      patch.workspaceChosen = true;
+    }
     const s = { ...(await getSettings()), ...patch };
     await writeJson(SETTINGS_FILE(), s);
     if (patch.workspaceDir) await ensureDir(s.workspaceDir).catch(() => {});
     return s;
   });
   handle('workspace:ensure', ensureWorkspace);
+  handle('workspace:default', async () => DEFAULT_WORKSPACE());
   handle('play:status', launcherStatus);
   handle('play:installLoader', installLoader);
   handle('play:installMod', installModJar);

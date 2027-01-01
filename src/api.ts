@@ -34,6 +34,7 @@ export const api = {
   deletePreset: (id: string) => call<boolean>('presets:delete', id),
   fetchVersions: () => call<{ neoforge: string[]; forge: string[]; fabric?: string[]; offline?: boolean }>('versions:fetch'),
   ensureWorkspace: () => call<string>('workspace:ensure'),
+  defaultWorkspace: () => call<string>('workspace:default'),
   playStatus: () => call<PlayStatus>('play:status'),
   installLoader: (o: { loader: string; mc: string; loaderVersion: string; mode: 'auto' | 'gui' }) => call<{ installed?: boolean; opened?: boolean }>('play:installLoader', o),
   installMod: (o: { modId: string; loader: string; mcVersion: string; fabricApiVersion?: string }) => call<{ mods: string; copied: string[] }>('play:installMod', o),

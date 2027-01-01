@@ -357,7 +357,7 @@ function GitModal({ p, onClose }: { p: ModProject; onClose: () => void }) {
 // ---------------------------------------------------------------- Publication (store Supabase)
 function PublishModal({ p, onClose }: { p: ModProject; onClose: () => void }) {
   const { settings, updateProject, toast, go, saveCurrent } = useStore();
-  const sb = getSupabase(settings?.supabaseUrl, settings?.supabaseAnonKey);
+  const sb = getSupabase();
   const [visibility, setVisibility] = useState<'public' | 'private'>('public');
   const [changelog, setChangelog] = useState(p.changelog[0]?.version === p.version ? p.changelog[0].notes : '');
   const [withJar, setWithJar] = useState(true);
@@ -368,13 +368,6 @@ function PublishModal({ p, onClose }: { p: ModProject; onClose: () => void }) {
     if (isDesktop) api.modJars(p.modId).then(setJars).catch(() => {});
     if (sb) currentUser(sb).then((u) => setUser(u?.email ?? null)); else setUser(null);
   }, []);
-
-  if (!sb) return (
-    <Modal title="Publier" onClose={onClose}>
-      <p>Le store utilise Supabase. Renseignez l’URL et la clé « anon » de votre projet Supabase dans les Paramètres (et exécutez <code>supabase/schema.sql</code>).</p>
-      <Btn kind="primary" onClick={() => { onClose(); go('settings'); }}>Ouvrir les paramètres</Btn>
-    </Modal>
-  );
 
   const publish = async () => {
     setBusy(true);

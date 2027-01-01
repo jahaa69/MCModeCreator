@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { FolderOpen, Download, CheckCircle2, XCircle, Database } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { useStore } from '../store';
 import { api, isDesktop, type GitStatus, type JdkInfo } from '../api';
-import { getSupabase, cleanSupabaseUrl } from '../lib/supabase';
 import { Btn, Card, Field, TextInput } from '../components/ui';
 import { UpdateCard } from '../components/UpdatePanel';
+import { WorkspacePicker } from '../components/WorkspacePicker';
 import type { Settings } from '../types';
 
 export default function SettingsPage() {
@@ -12,7 +12,6 @@ export default function SettingsPage() {
   const [s, setS] = useState<Settings | null>(settings);
   const [jdks, setJdks] = useState<JdkInfo[]>([]);
   const [git, setGit] = useState<GitStatus | null>(null);
-  const [sbOk, setSbOk] = useState<boolean | null>(null);
   useEffect(() => setS(settings), [settings]);
   useEffect(() => { if (isDesktop) { api.listJava().then(setJdks); api.gitStatus().then(setGit); } }, []);
   if (!s) return null;
@@ -23,25 +22,14 @@ export default function SettingsPage() {
     if (isDesktop) useStore.setState({ settings: await api.setSettings(patch) });
     else useStore.setState({ settings: next });
   };
-  const testSupabase = async () => {
-    const sb = getSupabase(s.supabaseUrl, s.supabaseAnonKey);
-    if (!sb) { setSbOk(false); return toast('Renseignez l’URL et la clé.', 'error'); }
-    const { error } = await sb.from('mods').select('id').limit(1);
-    setSbOk(!error);
-    toast(error ? 'Supabase : ' + error.message : 'Connexion Supabase OK', error ? 'error' : 'success');
-  };
 
   return (
     <div className="page settings">
       <h1>Paramètres</h1>
       <UpdateCard />
       <Card title="Dossier de travail">
-        <p className="muted small">Chaque mod y est généré comme un vrai projet Gradle (ouvrable dans IntelliJ IDEA). Le dossier est créé automatiquement s’il n’existe pas.</p>
-        <div className="row gap-s">
-          <TextInput mono value={s.workspaceDir} onChange={(workspaceDir) => save({ workspaceDir })} />
-          <Btn icon={<FolderOpen size={15} />} onClick={async () => { const d = await api.pickDir(); if (d) save({ workspaceDir: d }); }}>Choisir</Btn>
-          <Btn onClick={async () => { try { await api.openPath(await api.ensureWorkspace()); } catch (e: any) { toast(e.message, 'error'); } }}>Ouvrir</Btn>
-        </div>
+        <p className="muted small">C’est le dossier spécial où l’application fabrique vos mods (un vrai projet Gradle par mod, ouvrable dans IntelliJ IDEA). Il est créé automatiquement. Vos projets eux-mêmes restent enregistrés dans l’application : après un changement de dossier, cliquez simplement sur « Générer » dans le mod.</p>
+        <WorkspacePicker value={s.workspaceDir} onChange={(workspaceDir) => save({ workspaceDir })} showOpen />
       </Card>
 
       <Card title="Java (pour compiler et tester)">
@@ -60,22 +48,6 @@ export default function SettingsPage() {
             <TextInput mono value={s.javaPaths?.[v] || ''} placeholder="détection automatique" onChange={(p) => save({ javaPaths: { ...s.javaPaths, [v]: p } })} />
           </Field>
         ))}
-      </Card>
-
-      <Card title="Supabase (bibliothèque communautaire & store)" icon={<Database size={16} />}>
-        <p className="small">✅ L’app est déjà connectée au store commun : rien à faire ici. Pour utiliser <b>votre propre</b> serveur à la place :</p>
-        <ol className="muted small">
-          <li>Créez un projet gratuit sur <a href="#" onClick={(e) => { e.preventDefault(); api.openExternal('https://supabase.com/dashboard'); }}>supabase.com</a>.</li>
-          <li>Dans <b>SQL Editor</b>, exécutez le fichier <code>supabase/schema.sql</code> fourni avec l’app (tables, sécurité RLS, stockage des .jar).</li>
-          <li>Dans <b>Project Settings → API</b>, copiez l’URL et la clé <b>anon public</b> ci-dessous.</li>
-        </ol>
-        <Field label="URL du projet"><TextInput mono value={s.supabaseUrl} placeholder="https://xxxx.supabase.co" onChange={(supabaseUrl) => { setSbOk(null); save({ supabaseUrl: cleanSupabaseUrl(supabaseUrl) }); }} /></Field>
-        <Field label="Clé anon (publique)"><TextInput mono value={s.supabaseAnonKey} onChange={(supabaseAnonKey) => { setSbOk(null); save({ supabaseAnonKey: supabaseAnonKey.trim() }); }} /></Field>
-        <div className="row gap-s">
-          <Btn onClick={testSupabase}>Tester la connexion</Btn>
-          {sbOk === true && <CheckCircle2 className="ok" size={18} />}
-          {sbOk === false && <XCircle className="bad" size={18} />}
-        </div>
       </Card>
 
       <Card title="GitHub">
