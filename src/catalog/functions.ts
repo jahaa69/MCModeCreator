@@ -1102,13 +1102,19 @@ export const ACTIONS: ApiFunction[] = [
     id: "act_set_target",
     kind: "action",
     code: "setAttackTarget",
-    label: "😠 la créature attaque %1",
-    description: "Demande à une créature d’attaquer une cible.",
-    params: [{ field: "TARGET", name: "target", type: "who" }],
-    tooltip: "L’entité (une créature) prend pour cible…",
+    label: "😠 la créature attaque %1 %2 à %3 blocs max",
+    description: "Demande à une créature d’attaquer une cible : le joueur, l’autre entité, ou l’entité la plus proche d’un type précis (une créature de votre mod ou du jeu, ex. « la créature attaque le plus proche de ce type : BoomBeach »).",
+    params: [
+      { field: "TARGET", name: "target", type: "who", options: [["l’entité", "entity"], ["le joueur", "player"], ["l’autre entité (cible / attaquant)", "target"], ["🎯 le plus proche de ce type :", "nearest"]] },
+      { field: "ENTITY", name: "type", type: "mc", mcKind: "entity_any", default: "minecraft:zombie", help: "Seulement avec « le plus proche de ce type » : la créature à attaquer (de votre mod ou du jeu)" },
+      { field: "RADIUS", name: "radius", type: "number", default: 16, min: 1, max: 64, help: "Seulement avec « le plus proche de ce type » : distance de recherche" },
+    ],
+    tooltip: "L’entité (une créature) prend pour cible… Le type et la distance servent seulement avec « 🎯 le plus proche de ce type ».",
     colour: C.entity,
     shape: "statement",
-    java: ({ t }) => (`ModActions.setTarget(ctx, ctx.entity, ${t});`),
+    java: ({ f, t, str, int }) => (f.TARGET === 'nearest'
+      ? `ModActions.setTarget(ctx, ctx.entity, ModActions.nearest(ctx, ${str(f.ENTITY || 'minecraft:zombie')}, ${int(f.RADIUS ?? 16)}));`
+      : `ModActions.setTarget(ctx, ctx.entity, ${t});`),
   },
   {
     id: "act_tp_to",

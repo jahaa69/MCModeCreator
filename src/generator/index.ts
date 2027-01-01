@@ -425,6 +425,19 @@ public final class ModActions {
                 e -> e != ctx.entity && e.isAlive() && e.distanceToSqr(c) <= r2 && isEntity(e, id));
     }
 
+    /** L'entité vivante la plus proche de ce type (identifiant, #tag ou « * »), ou null */
+    public static Entity nearest(ModContext ctx, String id, int radius) {
+        Vec3 c = ctx.entity != null ? ctx.entity.position() : Vec3.atCenterOf(ctx.pos);
+        Entity best = null;
+        double bestDist = Double.MAX_VALUE;
+        for (Entity e : entitiesNear(ctx, id, radius)) {
+            if (!(e instanceof LivingEntity)) continue;
+            double d = e.distanceToSqr(c);
+            if (d < bestDist) { bestDist = d; best = e; }
+        }
+        return best;
+    }
+
     public static java.util.List<Player> allPlayers(ModContext ctx) {
         if (ctx.level instanceof ServerLevel level) return new java.util.ArrayList<>(level.getServer().getPlayerList().getPlayers());
         return new java.util.ArrayList<>(ctx.level.players());

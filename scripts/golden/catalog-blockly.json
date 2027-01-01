@@ -2644,16 +2644,32 @@
      [
       "l’autre entité (cible / attaquant)",
       "target"
+     ],
+     [
+      "🎯 le plus proche de ce type :",
+      "nearest"
      ]
     ],
     "type": "field_dropdown"
+   },
+   {
+    "kind": "entity_any",
+    "name": "ENTITY",
+    "type": "field_mc"
+   },
+   {
+    "max": 64,
+    "min": 1,
+    "name": "RADIUS",
+    "type": "field_number",
+    "value": 16
    }
   ],
   "colour": "#9b59b6",
-  "message0": "😠 la créature attaque %1",
+  "message0": "😠 la créature attaque %1 %2 à %3 blocs max",
   "nextStatement": null,
   "previousStatement": null,
-  "tooltip": "L’entité (une créature) prend pour cible…",
+  "tooltip": "L’entité (une créature) prend pour cible… Le type et la distance servent seulement avec « 🎯 le plus proche de ce type ».",
   "type": "act_set_target"
  },
  {

@@ -196,7 +196,7 @@ export default function StructureEditor({ data, onChange, project }: { data: Str
           {!lootChests.length && <div className="se-hint muted small">🎁 Pour des coffres remplis automatiquement : ajoutez une « Table de butin » au mod.</div>}
           {modBlocks.map((b) => (
             <button key={b.id} className={`se-block ${brush === b.id ? 'active' : ''}`} onClick={() => { setBrush(b.id); setMode('paint'); }} title={b.id}>
-              <span className="sw pixelated" style={{ background: b.texture ? `url(${b.texture}) center/cover` : '#888' }} />{b.name}
+              <span className="sw pixelated" style={{ background: b.texture ? `url(${b.texture}) center/cover` : colorOf(b.id, modColors) }} />{b.name}
             </button>
           ))}
           {STRUCTURE_BLOCKS.map((b) => (

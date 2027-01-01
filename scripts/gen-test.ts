@@ -319,6 +319,9 @@ project.elements.push({
       const blk = sampleBlock(fn.id, vars, 'panneau_de_controle');
       if (blk) parts.push(blocksToCode(blk, lang, { variables: project.variables }).code);
     }
+    // « la créature attaque le plus proche de ce type » (bloc et fonctions attack / nearest)
+    parts.push(blocksToCode({ type: 'act_set_target', fields: { TARGET: 'nearest', ENTITY: 'testmod:' + mobEl.registryName, RADIUS: 30 } }, lang, {}).code);
+    parts.push(lang === 'python' ? 'attack(entity, nearest("minecraft:zombie", 20))\n' : 'attack(entity, nearest("minecraft:zombie", 20));\n');
     codeCard('u5-' + lang, 'Tous les blocs ' + (lang === 'python' ? 'PY' : 'JS'), 'action', parts.join(''), { language: lang });
   }
   project.elements.push({

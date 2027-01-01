@@ -22,6 +22,8 @@ interface Props {
 }
 
 type View = 'flat' | '3d' | 'both';
+/** Éditeur qui reçoit les raccourcis clavier : le dernier utilisé (plusieurs éditeurs peuvent être affichés) */
+let activeEditor: object | null = null;
 
 export default function PixelEditor({ value, onChange, width = 16, height = 16, kind, mobModel, preview = 'flat', onModelChange }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -40,6 +42,11 @@ export default function PixelEditor({ value, onChange, width = 16, height = 16, 
   const [hover, setHover] = useState<string>('');
   const [, force] = useState(0);
   const W = width, H = height;
+  const me = useRef({});
+  useEffect(() => {
+    if (!activeEditor) activeEditor = me.current;
+    return () => { if (activeEditor === me.current) activeEditor = null; };
+  }, []);
   const [view, setView] = useState<View>('both');
   const show3d = kind === 'mob' && view !== 'flat';
   const showFlat = kind !== 'mob' || view !== '3d';
@@ -166,6 +173,7 @@ export default function PixelEditor({ value, onChange, width = 16, height = 16, 
       const el = e.target as HTMLElement | null;
       if (el && (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) || el.isContentEditable || el.closest?.('.monaco-editor, .blocklyWidgetDiv'))) return;
       if (e.altKey || e.metaKey || (!e.ctrlKey && e.shiftKey)) return;
+      if (activeEditor !== me.current) return;
       if (e.ctrlKey && e.key === 'z') { e.preventDefault(); doUndo(); }
       if (e.ctrlKey && e.key === 'y') { e.preventDefault(); doRedo(); }
       if (e.key === 'b') setTool('pen');
@@ -196,7 +204,7 @@ export default function PixelEditor({ value, onChange, width = 16, height = 16, 
   const styles = TEXTURE_STYLES.filter((s) => kind !== 'mob' && s.for.includes(kind as 'block' | 'item'));
 
   return (
-    <div className="pixel-editor">
+    <div className="pixel-editor" onPointerDownCapture={() => { activeEditor = me.current; }}>
       <div className="pe-toolbar">
         {tools.map((t) => (
           <button key={t.id} className={`icon-btn ${tool === t.id ? 'active' : ''}`} title={t.label} onClick={() => setTool(t.id)}>{t.icon}</button>

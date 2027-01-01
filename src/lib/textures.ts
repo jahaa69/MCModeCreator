@@ -159,10 +159,10 @@ export const MOB_UV: Record<string, { width: number; height: number; boxes: UvBo
       { name: 'Tête', u: 0, v: 0, w: 8, h: 8, d: 8 },
       { name: 'Chapeau', u: 32, v: 0, w: 8, h: 8, d: 8 },
       { name: 'Corps', u: 16, v: 16, w: 8, h: 12, d: 4 },
-      { name: 'Bras D', u: 40, v: 16, w: 4, h: 12, d: 4 },
-      { name: 'Jambe D', u: 0, v: 16, w: 4, h: 12, d: 4 },
-      { name: 'Bras G', u: 32, v: 48, w: 4, h: 12, d: 4 },
-      { name: 'Jambe G', u: 16, v: 48, w: 4, h: 12, d: 4 },
+      // En jeu (modèle du zombie), le bras et la jambe gauches reprennent en miroir ceux de droite :
+      // les zones « gauche » du bas de l'image (32,48 et 16,48) ne servent pas, on ne les montre plus.
+      { name: 'Bras (droit = gauche)', u: 40, v: 16, w: 4, h: 12, d: 4 },
+      { name: 'Jambe (droite = gauche)', u: 0, v: 16, w: 4, h: 12, d: 4 },
     ],
   },
   pig: {

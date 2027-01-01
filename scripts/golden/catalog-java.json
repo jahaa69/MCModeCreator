@@ -429,7 +429,15 @@
  "act_set_target": [
   "mcm: {\n                ModActions.setTarget(ctx, ctx.entity, ctx.entity);\n            }",
   "mcm: {\n                ModActions.setTarget(ctx, ctx.entity, ctx.player);\n            }",
-  "mcm: {\n                ModActions.setTarget(ctx, ctx.entity, ctx.target);\n            }"
+  "mcm: {\n                ModActions.setTarget(ctx, ctx.entity, ctx.target);\n            }",
+  "mcm: {\n                ModActions.setTarget(ctx, ctx.entity, ModActions.nearest(ctx, \"minecraft:stone\", 16));\n            }",
+  "mcm: {\n                ModActions.setTarget(ctx, ctx.entity, ctx.entity);\n            }",
+  "mcm: {\n                ModActions.setTarget(ctx, ctx.entity, ctx.entity);\n            }",
+  "mcm: {\n                ModActions.setTarget(ctx, ctx.entity, ctx.entity);\n            }",
+  "mcm: {\n                ModActions.setTarget(ctx, ctx.entity, ctx.entity);\n            }",
+  "mcm: {\n                ModActions.setTarget(ctx, ctx.entity, ctx.entity);\n            }",
+  "mcm: {\n                ModActions.setTarget(ctx, ctx.entity, ctx.entity);\n            }",
+  "mcm: {\n                ModActions.setTarget(ctx, ctx.entity, ctx.entity);\n            }"
  ],
  "act_tp_to": [
   "mcm: {\n                ModActions.teleportTo(ctx, ctx.entity, ctx.entity);\n            }",
