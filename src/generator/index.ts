@@ -1,7 +1,9 @@
 import type { BiomeData, BlockData, CardData, GeneratedFile, ItemData, MachineData, MenuData, MobData, ModElement, ModProject, OreData, StructureData } from '../types';
 import { familyOf, type Family } from '../lib/versions';
 import { api, type Api } from './family';
-import { cardMethod, codeFor, compileWorkspace, paramVar, setCardContext, setModId, type CardInfo, type HatCode } from './script';
+import { cardMethod, codeFor, compileCardHats, compileWorkspace, paramVar, setCardContext, setModId, setVariables, type CardInfo, type HatCode } from './script';
+import { cardKindInfo, paramTypeInfo } from '../lib/cards';
+import { cardCodeJava, modScriptJava } from './devcode';
 import { modEventsJava } from './globalEvents';
 import { FABRIC_UNSUPPORTED_EVENTS } from '../blockly/spec';
 import { blockAnimateTick, itemEffects, mcmeta, mobEffectsCode, modEffectsJava } from './effects';
@@ -83,8 +85,9 @@ export function generateProject(p: ModProject): GenerationResult {
   const loots = by<LootData>('loot');
   const recipes = by<RecipeData>('recipe');
   const cardEls = by<CardData>('card');
-  const cardInfos: CardInfo[] = cardEls.map((c) => ({ reg: c.registryName, kind: c.data.kind, params: c.data.params || [] }));
+  const cardInfos: CardInfo[] = cardEls.map((c) => ({ reg: c.registryName, kind: c.data.kind, params: c.data.params || [], label: c.data.label }));
   setCardContext(cardInfos);
+  setVariables(p.variables);
   setModId(MOD);
   // les biomes peuvent aussi porter des règles d'environnement en blocs
   const scripts = p.elements.filter((e) => e.type === 'script' || e.type === 'biome');
@@ -132,6 +135,8 @@ public final class ModContext {
     public String text = "";
     private final Map<String, Double> vars;
     private final boolean[] cancel;
+    /** Variables « pendant l'événement » du gestionnaire de variables (partagées avec les boucles) */
+    private Map<String, Object> objs;
 
     private ModContext(Level level, BlockPos pos, Entity entity, Player player, Entity target, Map<String, Double> vars, boolean[] cancel) {
         this.level = level;
@@ -156,6 +161,16 @@ public final class ModContext {
         ModContext c = new ModContext(level, e != null ? e.blockPosition() : pos, e, e instanceof Player p ? p : player, other, vars, cancel);
         c.value = value;
         c.text = text;
+        c.objs = objs();
+        return c;
+    }
+
+    /** Même événement à une autre position (cartes : paramètre « position ») */
+    public ModContext at(BlockPos p) {
+        ModContext c = new ModContext(level, p != null ? p : pos, entity, player, target, vars, cancel);
+        c.value = value;
+        c.text = text;
+        c.objs = objs();
         return c;
     }
 
@@ -175,6 +190,11 @@ public final class ModContext {
 
     public void setVar(String name, double v) {
         vars.put(name, v);
+    }
+
+    public Map<String, Object> objs() {
+        if (objs == null) objs = new HashMap<>();
+        return objs;
     }
 
     public Map<String, Double> vars() {
@@ -1537,34 +1557,99 @@ ${A.clientTick.guard}${keyMenus.map((m) => `        while (ModClientSetup.KEY_${
 
   // ------------------------------------------------------------------ Scripts globaux (fonctionnalités / environnement)
   const globalHats: HatCode[] = scripts.flatMap((s) => compileWorkspace(s.workspace, '            '));
-  const hasWait = JSON.stringify(p.elements.map((e) => e.workspace || null)).includes('"ctl_wait"');
-  const events = modEventsJava(A, PKG, globalHats, hasWait);
+  const hasWait = JSON.stringify(p.elements.map((e) => e.workspace || null)).includes('"ctl_wait"') || cardEls.some((c) => c.data.kind === 'timer');
+  const events = modEventsJava(A, PKG, globalHats, hasWait, (p.variables || []).some((v) => v.saved && (v.scope === 'player' || v.scope === 'entity')));
   for (const t of events.unsupported) warnings.push(`L’événement « ${t} » n’existe pas avec Fabric : il est ignoré (utilisez Forge ou NeoForge).`);
   java('ModEvents.java', events.java);
 
   // ------------------------------------------------------------------ Effets & cartes personnalisées
   java('ModEffects.java', modEffectsJava(PKG));
+  java('ModVars.java', modVarsJava(PKG, MOD, A.v121));
+  java('ModScript.java', modScriptJava(PKG, p.variables));
   {
+    const scriptClasses: string[] = [];
     const methods = cardEls.map((c) => {
       const info = cardInfos.find((x) => x.reg === c.registryName)!;
-      setCardContext(cardInfos, info.kind);
-      const body = compileWorkspace(c.workspace, '            ').filter((h) => h.type === 'card_def').map((h) => h.code).join('');
-      const ret = info.kind === 'condition' ? 'boolean' : info.kind === 'value' ? 'double' : 'void';
-      const params = ['ModContext ctx', ...info.params.map((p) => `${p.type === 'number' ? 'double' : 'boolean'} ${paramVar(p.name)}`)].join(', ');
-      const fallback = info.kind === 'condition' ? '        return false;\n' : info.kind === 'value' ? '        return 0.0;\n' : '';
-      return `    /** ${(c.data.label || c.name).replace(/\*\//g, '')} */
-    public static ${ret} ${cardMethod(c.registryName)}(${params}) {
+      const kind = cardKindInfo(info.kind);
+      setCardContext(cardInfos, info.reg);
+      const method = cardMethod(c.registryName);
+      let body = compileWorkspace(c.workspace, '            ').filter((h) => h.type === 'card_def').map((h) => h.code).join('');
+      const paramDecl = info.params.map((x) => `${paramTypeInfo(x.type).java} ${paramVar(x.name)}`);
+      const params = ['ModContext ctx', ...paramDecl].join(', ');
+      const args = ['ctx', ...info.params.map((x) => paramVar(x.name))].join(', ');
+      const doc = `    /** ${(c.data.label || c.name).replace(/\*\//g, '')} */
+`;
+      if (c.data.mode === 'code') {
+        // Mode DEVELOPER : le code de la carte remplace ses blocs
+        const dev = cardCodeJava(c.registryName, c.data.label || c.name, c.data, method, info.params.map((x) => paramVar(x.name)));
+        scriptClasses.push(dev.cls);
+        for (const er of dev.errors) warnings.push(`Carte « ${c.data.label || c.name} » (${c.data.language === 'python' ? 'Python' : 'JavaScript'}), ligne ${er.line} : ${er.message}`);
+        body = dev.call;
+      }
+      if (info.kind === 'event') {
+        // Événement personnalisé : contenu de la carte + toutes les réactions « 📣 quand … » du mod
+        const reactions = p.elements.filter((e) => e.id !== c.id).map((e) => compileCardHats(e.workspace, info.reg, '            ')).join('');
+        setCardContext(cardInfos, info.reg);
+        body += reactions;
+        return `${doc}    private static int ${method}_depth = 0;
+
+    public static void ${method}(${params}) {
+        if (${method}_depth > 8) return; // un événement qui se redéclenche sans fin est coupé
+        ${method}_depth++;
+        try {
+${body || '            // (aucune réaction)\n'}        } finally {
+            ${method}_depth--;
+        }
+    }`;
+      }
+      if (info.kind === 'timer') {
+        const ticks = Math.max(1, Math.round((Number(c.data.interval) || 1) * 20));
+        const reps = Math.max(0, Math.round(Number(c.data.repeat) || 0));
+        return `${doc}    private static int ${method}_running = 0;
+
+    public static void ${method}(${params}) {
+        if (ctx.level.isClientSide() || ${method}_running >= 200) return; // au plus 200 minuteries en même temps
+        ${method}_running++;
+        ${method}_tick(${args}, 0);
+    }
+
+    private static void ${method}_tick(${[params, 'int turn'].join(', ')}) {
+        ${reps ? `if (turn >= ${reps}) { ${method}_running--; return; }\n        ` : ''}ModActions.later(ctx, ${ticks}, () -> {
+            // l'entité a disparu, ou « renvoyer » : la minuterie s'arrête
+            if ((ctx.entity != null && ctx.entity.isRemoved()) || !${method}_turn(${args})) { ${method}_running--; return; }
+            ${method}_tick(${args}, turn + 1);
+        });
+    }
+
+    /** Un tour de la minuterie ; renvoie false pour l'arrêter */
+    private static boolean ${method}_turn(${params}) {
+        if (true) {
+${body || '            // (minuterie vide)\n'}        }
+        return true;
+    }`;
+      }
+      const fallback = kind.fallback ? `        return ${kind.fallback};
+` : '';
+      return `${doc}    public static ${kind.java} ${method}(${params}) {
         if (true) {
 ${body || '            // (carte vide)\n'}        }
 ${fallback}    }`;
     });
     setCardContext(cardInfos);
+  setVariables(p.variables);
     java('ModCards.java', `package ${PKG};
-
+${scriptClasses.length ? `
+// Types utilisables dans les cartes écrites en Java (mode DEVELOPER)
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+` : ''}
 /** Cartes personnalisées (blocs de programmation créés dans l'application). Généré par MC Mod Creator. */
 public final class ModCards {
 ${methods.join('\n\n')}
-
+${scriptClasses.length ? '\n' + scriptClasses.join('\n\n') + '\n' : ''}
     private ModCards() {}
 }
 `);
@@ -1948,4 +2033,126 @@ public final class ModAttachments {
     private ModAttachments() {}
 }
 `);
+}
+
+/** Variables du gestionnaire : valeurs typées (nombre, texte, oui/non, entité = UUID) rangées
+ *  pendant l'événement, sur une entité (sauvegardées avec elle ou non) ou sur le monde (SavedData ou non). */
+function modVarsJava(PKG: string, MOD: string, v121: boolean): string {
+  const lookup = v121 ? ', net.minecraft.core.HolderLookup.Provider registries' : '';
+  return `package ${PKG};
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.WeakHashMap;
+import net.minecraft.nbt.ByteTag;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.DoubleTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.saveddata.SavedData;
+
+/** Variables du mod (gestionnaire de variables). Généré par MC Mod Creator. */
+public final class ModVars {
+    private static final Map<String, Object> WORLD = new HashMap<>();
+    private static final Map<Entity, Map<String, Object>> TEMP = new WeakHashMap<>();
+
+    /** scope : 0 = pendant l'événement, 1 = sur l'entité « owner », 2 = monde */
+    public static Object get(ModContext ctx, int scope, Entity owner, String key, boolean saved) {
+        if (scope == 0) return ctx.objs().get(key);
+        if (scope == 1) {
+            if (owner == null) return null;
+            if (saved) {
+                CompoundTag t = ModActions.persistentData(owner);
+                return t.contains("mcmv_" + key) ? fromTag(t.get("mcmv_" + key)) : null;
+            }
+            Map<String, Object> m = TEMP.get(owner);
+            return m == null ? null : m.get(key);
+        }
+        if (saved) {
+            Data d = data(ctx);
+            if (d != null) return d.tag.contains(key) ? fromTag(d.tag.get(key)) : null;
+        }
+        return WORLD.get(key);
+    }
+
+    public static void set(ModContext ctx, int scope, Entity owner, String key, boolean saved, Object value) {
+        if (scope == 0) { ctx.objs().put(key, value); return; }
+        if (ctx.level.isClientSide()) return;
+        if (scope == 1) {
+            if (owner == null) return;
+            if (saved) ModActions.persistentData(owner).put("mcmv_" + key, toTag(value));
+            else TEMP.computeIfAbsent(owner, e -> new HashMap<>()).put(key, value);
+            return;
+        }
+        if (saved) {
+            Data d = data(ctx);
+            if (d != null) { d.tag.put(key, toTag(value)); d.setDirty(); return; }
+        }
+        WORLD.put(key, value);
+    }
+
+    public static double num(Object o, double def) { return o instanceof Number n ? n.doubleValue() : def; }
+    public static boolean bool(Object o, boolean def) { return o instanceof Boolean b ? b : def; }
+    public static String text(Object o, String def) { return o instanceof String s ? s : def; }
+
+    public static String uuid(Entity e) { return e == null ? "" : e.getStringUUID(); }
+
+    /** Retrouve l'entité d'une variable « entité » dans tous les mondes du serveur */
+    public static Entity entity(ModContext ctx, Object o) {
+        if (!(o instanceof String s) || s.isEmpty() || !(ctx.level instanceof ServerLevel level)) return null;
+        try {
+            UUID id = UUID.fromString(s);
+            for (ServerLevel l : level.getServer().getAllLevels()) {
+                Entity e = l.getEntity(id);
+                if (e != null && !e.isRemoved()) return e;
+            }
+        } catch (IllegalArgumentException ignored) {
+        }
+        return null;
+    }
+
+    public static List<Entity> list(Entity e) { return e == null ? List.of() : List.of(e); }
+    public static String nameOf(Entity e) { return e == null ? "" : e.getName().getString(); }
+
+    private static Tag toTag(Object v) {
+        if (v instanceof Boolean b) return ByteTag.valueOf(b);
+        if (v instanceof Number n) return DoubleTag.valueOf(n.doubleValue());
+        return StringTag.valueOf(String.valueOf(v));
+    }
+
+    private static Object fromTag(Tag t) {
+        if (t instanceof ByteTag b) return b.getAsByte() != 0;
+        if (t instanceof DoubleTag d) return d.getAsDouble();
+        return t == null ? null : t.getAsString();
+    }
+
+    // ---- Variables du monde sauvegardées (fichier data/${MOD}_variables.dat du monde)
+    public static final class Data extends SavedData {
+        final CompoundTag tag;
+
+        Data() { this(new CompoundTag()); }
+
+        Data(CompoundTag tag) { this.tag = tag; }
+
+        static Data load(CompoundTag in${lookup}) { return new Data(in.getCompound("vars")); }
+
+        @Override
+        public CompoundTag save(CompoundTag out${lookup}) {
+            out.put("vars", tag.copy());
+            return out;
+        }
+    }
+
+    private static Data data(ModContext ctx) {
+        if (!(ctx.level instanceof ServerLevel level)) return null;
+        return level.getServer().overworld().getDataStorage().computeIfAbsent(${v121 ? 'new SavedData.Factory<>(Data::new, Data::load, null)' : 'Data::load, Data::new'}, "${MOD}_variables");
+    }
+
+    private ModVars() {}
+}
+`;
 }

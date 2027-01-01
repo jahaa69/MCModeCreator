@@ -468,3 +468,54 @@ img.item-icon { background: transparent; }
 .play-steps li { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; background: var(--bg2); }
 .play-steps li.done { border-color: #66bb6a88; }
 .play-steps h4 { margin: 0 0 6px; }
+
+/* ---------- Dictionnaire */
+.dict { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--panel); }
+.dict-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.dict-head > :last-child { margin-left: auto; }
+.dict-search { display: flex; align-items: center; gap: 6px; margin: 8px 10px 4px; background: #161920; border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; color: var(--muted); }
+.dict-search input { flex: 1; background: transparent; border: 0; outline: none; color: var(--text); font: inherit; padding: 4px 0; min-width: 0; }
+.dict-chips { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 10px 6px; }
+.chip { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 999px; padding: 3px 9px; font-size: 12px; }
+.chip.active { background: #5fbf4a26; border-color: #5fbf4a88; color: #b6f0a8; }
+.dict-hint { margin: 0 12px 6px; }
+.dict-list { flex: 1; overflow: auto; min-height: 0; padding: 0 6px 10px; }
+.dict-row { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: transparent; border: 0; border-radius: 7px; padding: 6px 8px; color: var(--text); }
+.dict-row:hover { background: #ffffff0c; }
+.dict-row img { width: 22px; height: 22px; }
+.dict-row-main { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.dict-row-main > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dict-group { white-space: nowrap; max-width: 40%; overflow: hidden; text-overflow: ellipsis; }
+.badge-mini { display: inline-block; margin-left: 6px; font-size: 10.5px; padding: 1px 6px; border-radius: 5px; background: #4c8bf533; color: #a9c6ff; vertical-align: middle; }
+.badge-mini.mod { background: #ff6f9133; color: #ffb3c4; }
+.badge-mini.warn { background: #f08a2433; color: #ffc58a; }
+.dict-detail { overflow: auto; padding: 10px 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.dict-detail h3 { margin: 0; display: flex; align-items: center; gap: 8px; }
+.dict-detail h3 img { width: 28px; height: 28px; }
+.dict-detail h4 { margin: 8px 0 0; }
+.dict-detail p { margin: 0; }
+.dict-id { background: #161920; border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; }
+.dict-code { flex: 1; margin: 0; background: #161920; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.dict-params { border-collapse: collapse; width: 100%; font-size: 13px; }
+.dict-params td { border-top: 1px solid var(--line); padding: 5px 6px; vertical-align: top; }
+.dict-detail .btn { align-self: flex-start; margin-top: 6px; }
+.row.wrap { flex-wrap: wrap; }
+.blockly-wrap { flex: 1; min-width: 0; height: 100%; display: flex; position: relative; }
+.dict-toggle { position: absolute; top: 8px; right: 8px; z-index: 5; }
+.blockly-wrap.with-dict .dict-toggle { right: 368px; }
+.dict-panel { width: 360px; flex: none; border-left: 1px solid var(--line); height: 100%; }
+.card-param-row { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; }
+.card-param-row p { margin: 6px 0 0; }
+.vars-toggle { position: absolute; top: 8px; right: 130px; z-index: 5; }
+.blockly-wrap.with-dict .vars-toggle { right: 490px; }
+.var-grid { display: grid; grid-template-columns: minmax(120px, 1.3fr) minmax(110px, 1fr) minmax(150px, 1.4fr) auto minmax(120px, 0.9fr) auto; gap: 8px; align-items: center; }
+.var-grid > label { white-space: nowrap; }
+@media (max-width: 900px) { .var-grid { grid-template-columns: 1fr 1fr; } }
+.code-wrap { display: flex; flex-direction: column; height: calc(100vh - 230px); min-height: 420px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #1b1e26; }
+.code-head { display: flex; align-items: center; gap: 12px; padding: 6px 10px; border-bottom: 1px solid var(--line); background: #232733; }
+.code-head > span:first-child { flex: 1; }
+.code-head code { margin: 0 2px; }
+.code-head .danger { color: #ff6b6b; } .code-head .warn { color: #ffb74d; } .code-head .ok { color: #81c784; }
+.code-main { flex: 1; display: flex; min-height: 0; position: relative; }
+.code-host { flex: 1; min-width: 0; }
+.code-main .dict-panel { position: static; width: 360px; border-left: 1px solid var(--line); }

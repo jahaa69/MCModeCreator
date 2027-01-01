@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { Copy, Save, Trash2, Palette, Settings2, Atom, Puzzle, Code2, Hammer, LayoutTemplate, Sparkles } from 'lucide-react';
 import { useStore } from '../store';
 import type { ModElement, ModProject, OreData, StructureData, MenuData, MachineData, TextureAnimation } from '../types';
@@ -13,6 +13,9 @@ import AnimatedTexture from './AnimatedTexture';
 import EffectsEditor from './EffectsEditor';
 import MachineForm from './MachineForm';
 import CardForm from './CardForm';
+import { cardKindInfo } from '../lib/cards';
+// Monaco est lourd : chargé seulement quand on ouvre une carte en mode code
+const CodeEditor = lazy(() => import('./CodeEditor'));
 import { LootForm, RecipeForm, TagsEditor } from './RecipeLootForms';
 import { generateProject, pascal, toRegistryName } from '../generator';
 import { MOB_UV } from '../lib/textures';
@@ -30,7 +33,7 @@ export default function ElementEditor({ el, project }: { el: ModElement; project
     { id: 'look', label: 'Apparence', icon: <Palette size={15} />, hidden: !['block', 'ore', 'machine', 'item', 'mob'].includes(t) },
     { id: 'effects', label: 'Effets visuels', icon: <Sparkles size={15} />, hidden: !['block', 'ore', 'machine', 'item', 'mob'].includes(t) },
     { id: 'physics', label: 'Physique', icon: <Atom size={15} />, hidden: !['block', 'ore', 'machine', 'mob'].includes(t) },
-    { id: 'behavior', label: t === 'biome' ? 'Règles (blocs)' : t === 'card' ? 'Contenu (blocs)' : 'Comportement (blocs)', icon: <Puzzle size={15} />, hidden: !SCRIPT_CONTEXT[t] },
+    { id: 'behavior', label: t === 'biome' ? 'Règles (blocs)' : t === 'card' ? (el.data.mode === 'code' ? (el.data.language === 'javascript' ? 'Code (JavaScript)' : el.data.language === 'python' ? 'Code (Python)' : 'Code (Java)') : 'Contenu (blocs)') : 'Comportement (blocs)', icon: <Puzzle size={15} />, hidden: !SCRIPT_CONTEXT[t] },
     { id: 'code', label: 'Code généré', icon: <Code2 size={15} /> },
   ];
   const first = tabs.find((x) => !x.hidden)!.id;
@@ -126,6 +129,12 @@ export default function ElementEditor({ el, project }: { el: ModElement; project
                 <TextInput value={el.data.description} onChange={(description) => u({ description })} placeholder="Décrivez ce que fait cette fonctionnalité…" />
               </div>
             )}
+            {t === 'card' && el.data.mode === 'code' ? (
+              <Suspense fallback={<p className="muted" style={{ padding: 20 }}>Chargement de l’éditeur de code…</p>}>
+                <CodeEditor key={el.id + (el.data.language || 'java')} language={el.data.language === 'javascript' || el.data.language === 'python' ? el.data.language : 'java'} value={el.data.code || ''} onChange={(code) => u({ code })} project={project} params={el.data.params || []}
+                  returns={el.data.kind === 'timer' ? 'boolean' : cardKindInfo(el.data.kind).java} />
+              </Suspense>
+            ) : (
             <div className="behavior-main">
               <BlocklyEditor key={el.id} context={SCRIPT_CONTEXT[t]!} value={el.workspace} project={project} element={el} onChange={(workspace) => updateElement(el.id, { workspace })} onCode={setCodePreview} />
               <aside className="behavior-code">
@@ -133,6 +142,7 @@ export default function ElementEditor({ el, project }: { el: ModElement; project
                 <pre>{codePreview || (t === 'card' ? '// Glissez « 🃏 ce que fait ma carte » (catégorie Événements) puis construisez son contenu' : '// Glissez un bloc « ⚡ Événement » puis des actions dedans')}</pre>
               </aside>
             </div>
+            )}
           </div>
         )}
         {effectiveTab === 'machine' && t === 'machine' && <MachineForm d={el.data} u={u} project={project} />}

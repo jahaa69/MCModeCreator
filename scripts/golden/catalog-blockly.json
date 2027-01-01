@@ -1,0 +1,4654 @@
+[
+ {
+  "args0": [
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "🖱️ quand le bloc est cliqué droit %1 %2",
+  "tooltip": "Un joueur fait un clic droit sur ce bloc",
+  "type": "ev_block_use"
+ },
+ {
+  "args0": [
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "👊 quand un joueur tape le bloc (clic gauche) %1 %2",
+  "tooltip": "",
+  "type": "ev_block_attack"
+ },
+ {
+  "args0": [
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "👣 quand une entité marche dessus %1 %2",
+  "tooltip": "Appelé à chaque tick où une entité est sur le bloc",
+  "type": "ev_block_step"
+ },
+ {
+  "args0": [
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "🪂 quand une entité tombe dessus %1 %2",
+  "tooltip": "Valeur de l’événement = hauteur de la chute",
+  "type": "ev_block_fall_on"
+ },
+ {
+  "args0": [
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "🌀 quand une entité est dans le bloc %1 %2",
+  "tooltip": "Pour les blocs « traversables » (physique) : appelé à chaque tick",
+  "type": "ev_block_inside"
+ },
+ {
+  "args0": [
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "🏹 quand un projectile touche le bloc %1 %2",
+  "tooltip": "L’entité = le projectile, le joueur = le tireur",
+  "type": "ev_block_projectile"
+ },
+ {
+  "args0": [
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "⛏️ quand le bloc est cassé %1 %2",
+  "tooltip": "Un joueur casse ce bloc",
+  "type": "ev_block_break"
+ },
+ {
+  "args0": [
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "🧱 quand le bloc est posé %1 %2",
+  "tooltip": "",
+  "type": "ev_block_place"
+ },
+ {
+  "args0": [
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "🔌 quand un bloc voisin change (redstone…) %1 %2",
+  "tooltip": "Combinez avec la condition « le bloc reçoit du courant »",
+  "type": "ev_block_neighbor"
+ },
+ {
+  "args0": [
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "🎲 de temps en temps (tick aléatoire) %1 %2",
+  "tooltip": "Comme la pousse des plantes : aléatoire et lent",
+  "type": "ev_block_tick"
+ },
+ {
+  "args0": [
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "🏭 quand la machine fabrique un objet %1 %2",
+  "tooltip": "Seulement pour les machines",
+  "type": "ev_machine_craft"
+ },
+ {
+  "args0": [
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "🖱️ quand l’objet est utilisé (clic droit) %1 %2",
+  "tooltip": "",
+  "type": "ev_item_use"
+ },
+ {
+  "args0": [
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "🧱 quand l’objet est utilisé sur un bloc %1 %2",
+  "tooltip": "La position = le bloc visé",
+  "type": "ev_item_use_on"
+ },
+ {
+  "args0": [
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "⚔️ quand l’objet frappe une entité %1 %2",
+  "tooltip": "L’entité = la cible, le joueur = l’attaquant",
+  "type": "ev_item_hit"
+ },
+ {
+  "args0": [
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "⛏️ quand on casse un bloc avec l’objet %1 %2",
+  "tooltip": "",
+  "type": "ev_item_mine"
+ },
+ {
+  "args0": [
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "🍖 quand l’objet est mangé %1 %2",
+  "tooltip": "Seulement pour la nourriture",
+  "type": "ev_item_eaten"
+ },
+ {
+  "args0": [
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "🔨 quand l’objet est fabriqué %1 %2",
+  "tooltip": "",
+  "type": "ev_item_crafted"
+ },
+ {
+  "args0": [
+   {
+    "max": 72000,
+    "min": 1,
+    "name": "EVERY",
+    "precision": 1,
+    "type": "field_number",
+    "value": 20
+   },
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "✋ tenu en main, toutes les %1 ticks %2 %3",
+  "tooltip": "20 ticks = 1 seconde",
+  "type": "ev_item_held"
+ },
+ {
+  "args0": [
+   {
+    "max": 72000,
+    "min": 1,
+    "name": "EVERY",
+    "precision": 1,
+    "type": "field_number",
+    "value": 20
+   },
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "🎒 dans l’inventaire, toutes les %1 ticks %2 %3",
+  "tooltip": "Tant que l’objet est quelque part dans l’inventaire",
+  "type": "ev_item_inventory"
+ },
+ {
+  "args0": [
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "✨ quand la créature apparaît %1 %2",
+  "tooltip": "Une seule fois : œuf, apparition naturelle, commande…",
+  "type": "ev_mob_spawn"
+ },
+ {
+  "args0": [
+   {
+    "max": 72000,
+    "min": 1,
+    "name": "EVERY",
+    "precision": 1,
+    "type": "field_number",
+    "value": 20
+   },
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "⏱️ toutes les %1 ticks %2 %3",
+  "tooltip": "20 ticks = 1 seconde. L’entité = la créature",
+  "type": "ev_mob_tick"
+ },
+ {
+  "args0": [
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "⚔️ quand la créature attaque %1 %2",
+  "tooltip": "L’autre entité = la victime",
+  "type": "ev_mob_attack"
+ },
+ {
+  "args0": [
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "💥 quand la créature est blessée %1 %2",
+  "tooltip": "Le joueur = celui qui a frappé (s’il y en a un). Valeur = dégâts",
+  "type": "ev_mob_hurt"
+ },
+ {
+  "args0": [
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "💀 quand la créature meurt %1 %2",
+  "tooltip": "",
+  "type": "ev_mob_death"
+ },
+ {
+  "args0": [
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "🤝 quand un joueur clique sur la créature %1 %2",
+  "tooltip": "",
+  "type": "ev_mob_interact"
+ },
+ {
+  "args0": [
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "🃏 ce que fait ma carte %1 %2",
+  "tooltip": "Construisez ici le contenu de votre carte. Pour une condition ou une valeur, terminez par « renvoyer ».",
+  "type": "card_def"
+ },
+ {
+  "args0": [
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "👋 quand un joueur rejoint le monde %1 %2",
+  "tooltip": "",
+  "type": "ev_player_join"
+ },
+ {
+  "args0": [
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "🔁 quand un joueur réapparaît %1 %2",
+  "tooltip": "",
+  "type": "ev_player_respawn"
+ },
+ {
+  "args0": [
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "🌐 quand un joueur change de dimension %1 %2",
+  "tooltip": "",
+  "type": "ev_player_dimension"
+ },
+ {
+  "args0": [
+   {
+    "max": 72000,
+    "min": 1,
+    "name": "EVERY",
+    "precision": 1,
+    "type": "field_number",
+    "value": 20
+   },
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "⏱️ pour chaque joueur, toutes les %1 ticks %2 %3",
+  "tooltip": "",
+  "type": "ev_player_tick"
+ },
+ {
+  "args0": [
+   {
+    "max": 720000,
+    "min": 1,
+    "name": "EVERY",
+    "precision": 1,
+    "type": "field_number",
+    "value": 1200
+   },
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "🌍 dans le monde, toutes les %1 ticks %2 %3",
+  "tooltip": "Idéal pour gérer l’environnement : météo, heure…",
+  "type": "ev_server_tick"
+ },
+ {
+  "args0": [
+   {
+    "name": "NAME",
+    "text": "bonus",
+    "type": "field_input"
+   },
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "⌨️ quand un joueur tape la commande / %1 %2 %3",
+  "tooltip": "Crée une nouvelle commande. Un nombre peut suivre : /bonus 5 → valeur de l’événement = 5",
+  "type": "ev_command"
+ },
+ {
+  "args0": [
+   {
+    "name": "TEXT",
+    "text": "bonjour",
+    "type": "field_input"
+   },
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "💬 quand un joueur écrit un message contenant %1 %2 %3",
+  "tooltip": "Laissez vide pour tous les messages. « annuler » empêche le message.",
+  "type": "ev_chat"
+ },
+ {
+  "args0": [
+   {
+    "kind": "block_any",
+    "name": "BLOCK",
+    "type": "field_mc"
+   },
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "⛏️ quand un joueur casse %1 %2 %3",
+  "tooltip": "« annuler » empêche de casser",
+  "type": "ev_block_broken"
+ },
+ {
+  "args0": [
+   {
+    "kind": "block_any",
+    "name": "BLOCK",
+    "type": "field_mc"
+   },
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "🧱 quand une entité pose %1 %2 %3",
+  "tooltip": "« annuler » empêche de poser (Forge / NeoForge)",
+  "type": "ev_block_placed"
+ },
+ {
+  "args0": [
+   {
+    "kind": "block_any",
+    "name": "BLOCK",
+    "type": "field_mc"
+   },
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "🖱️ quand un joueur clique droit sur %1 %2 %3",
+  "tooltip": "« annuler » empêche l’action",
+  "type": "ev_player_use_block"
+ },
+ {
+  "args0": [
+   {
+    "kind": "item_any",
+    "name": "ITEM",
+    "type": "field_mc"
+   },
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "🖐️ quand un joueur utilise %1 %2 %3",
+  "tooltip": "Clic droit avec l’objet en main. « annuler » empêche l’utilisation",
+  "type": "ev_player_use_item"
+ },
+ {
+  "args0": [
+   {
+    "kind": "item_any",
+    "name": "ITEM",
+    "type": "field_mc"
+   },
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "🍖 quand un joueur finit de manger / boire %1 %2 %3",
+  "tooltip": "Forge / NeoForge",
+  "type": "ev_player_eat"
+ },
+ {
+  "args0": [
+   {
+    "kind": "item_any",
+    "name": "ITEM",
+    "type": "field_mc"
+   },
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "🔨 quand un joueur fabrique %1 %2 %3",
+  "tooltip": "Forge / NeoForge",
+  "type": "ev_item_crafted_any"
+ },
+ {
+  "args0": [
+   {
+    "kind": "entity_any",
+    "name": "ENTITY",
+    "type": "field_mc"
+   },
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "🗡️ quand un joueur attaque %1 %2 %3",
+  "tooltip": "L’entité = la victime, le joueur = l’attaquant. « annuler » empêche le coup",
+  "type": "ev_player_attack"
+ },
+ {
+  "args0": [
+   {
+    "kind": "entity_any",
+    "name": "ENTITY",
+    "type": "field_mc"
+   },
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "🤝 quand un joueur clique droit sur %1 %2 %3",
+  "tooltip": "L’entité = celle qui est cliquée",
+  "type": "ev_player_interact"
+ },
+ {
+  "args0": [
+   {
+    "kind": "entity_any",
+    "name": "ENTITY",
+    "type": "field_mc"
+   },
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "💥 quand %1 est blessé %2 %3",
+  "tooltip": "L’entité = la victime, l’autre entité = l’attaquant, valeur = dégâts. « annuler » = invulnérable",
+  "type": "ev_entity_hurt"
+ },
+ {
+  "args0": [
+   {
+    "kind": "entity_any",
+    "name": "ENTITY",
+    "type": "field_mc"
+   },
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "💀 quand %1 meurt %2 %3",
+  "tooltip": "L’entité = celle qui meurt, le joueur = le tueur",
+  "type": "ev_entity_death"
+ },
+ {
+  "args0": [
+   {
+    "kind": "entity_any",
+    "name": "ENTITY",
+    "type": "field_mc"
+   },
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "✨ quand %1 apparaît dans le monde %2 %3",
+  "tooltip": "Idéal pour équiper les monstres, ajouter des compagnons… « annuler » empêche l’apparition",
+  "type": "ev_entity_spawn"
+ },
+ {
+  "args0": [
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "⭐ quand un joueur gagne des niveaux %1 %2",
+  "tooltip": "Valeur = nombre de niveaux gagnés (Forge / NeoForge)",
+  "type": "ev_player_levelup"
+ },
+ {
+  "args0": [
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#e6a210",
+  "extensions": [
+   "mc_hat"
+  ],
+  "message0": "🦘 quand un joueur saute %1 %2",
+  "tooltip": "Forge / NeoForge",
+  "type": "ev_player_jump"
+ },
+ {
+  "args0": [
+   {
+    "name": "TEXT",
+    "text": "Bonjour {player} !",
+    "type": "field_input"
+   },
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#4c8bf5",
+  "message0": "💬 envoyer %1 à %2",
+  "nextStatement": null,
+  "previousStatement": null,
+  "tooltip": "{player}, {x}, {y}, {z} sont remplacés automatiquement",
+  "type": "act_message"
+ },
+ {
+  "args0": [
+   {
+    "name": "TEXT",
+    "text": "Il se passe quelque chose…",
+    "type": "field_input"
+   }
+  ],
+  "colour": "#4c8bf5",
+  "message0": "📢 annoncer à tout le monde %1",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_broadcast"
+ },
+ {
+  "args0": [
+   {
+    "max": 64,
+    "min": 1,
+    "name": "COUNT",
+    "precision": 1,
+    "type": "field_number",
+    "value": 1
+   },
+   {
+    "kind": "item",
+    "name": "ITEM",
+    "type": "field_mc"
+   },
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#4c8bf5",
+  "message0": "🎁 donner %1 × %2 à %3",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_give"
+ },
+ {
+  "args0": [
+   {
+    "max": 100000,
+    "min": 1,
+    "name": "AMOUNT",
+    "precision": 1,
+    "type": "field_number",
+    "value": 10
+   },
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#4c8bf5",
+  "message0": "✨ donner %1 points d’XP à %2",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_xp"
+ },
+ {
+  "args0": [
+   {
+    "kind": "effect",
+    "name": "EFFECT",
+    "type": "field_mc"
+   },
+   {
+    "max": 255,
+    "min": 1,
+    "name": "LEVEL",
+    "precision": 1,
+    "type": "field_number",
+    "value": 1
+   },
+   {
+    "max": 100000,
+    "min": 1,
+    "name": "SECONDS",
+    "precision": 1,
+    "type": "field_number",
+    "value": 10
+   },
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#9b59b6",
+  "message0": "🧪 effet %1 niveau %2 pendant %3 s à %4",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_effect"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "check": "Number",
+    "name": "AMOUNT",
+    "type": "input_value"
+   }
+  ],
+  "colour": "#9b59b6",
+  "inputsInline": true,
+  "message0": "❤️ soigner %1 de %2 points de vie",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_heal"
+ },
+ {
+  "args0": [
+   {
+    "check": "Number",
+    "name": "AMOUNT",
+    "type": "input_value"
+   },
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#9b59b6",
+  "inputsInline": true,
+  "message0": "🗡️ infliger %1 dégâts à %2",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_damage"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "max": 1000,
+    "min": 1,
+    "name": "SECONDS",
+    "precision": 1,
+    "type": "field_number",
+    "value": 3
+   }
+  ],
+  "colour": "#9b59b6",
+  "message0": "🔥 enflammer %1 pendant %2 s",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_fire"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "name": "X",
+    "type": "field_number",
+    "value": 0
+   },
+   {
+    "name": "Y",
+    "type": "field_number",
+    "value": 10
+   },
+   {
+    "name": "Z",
+    "type": "field_number",
+    "value": 0
+   }
+  ],
+  "colour": "#9b59b6",
+  "message0": "🌀 téléporter %1 de x %2 y %3 z %4",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_teleport"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "kind": "dimension",
+    "name": "DIM",
+    "type": "field_mc"
+   }
+  ],
+  "colour": "#9b59b6",
+  "message0": "🚪 envoyer %1 dans %2",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_dimension"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "name": "X",
+    "type": "field_number",
+    "value": 0
+   },
+   {
+    "name": "Y",
+    "type": "field_number",
+    "value": 1
+   },
+   {
+    "name": "Z",
+    "type": "field_number",
+    "value": 0
+   }
+  ],
+  "colour": "#e8613c",
+  "message0": "🚀 propulser %1 x %2 y %3 z %4",
+  "nextStatement": null,
+  "previousStatement": null,
+  "tooltip": "Ajoute une vitesse (en blocs/tick)",
+  "type": "act_velocity"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "max": 10,
+    "min": 0,
+    "name": "POWER",
+    "type": "field_number",
+    "value": 1.5
+   }
+  ],
+  "colour": "#e8613c",
+  "message0": "🏹 lancer %1 vers l’avant, force %2",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_launch"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#e8613c",
+  "message0": "🧊 stopper net %1",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_freeze"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "name": "ON",
+    "options": [
+     [
+      "désactivée",
+      "off"
+     ],
+     [
+      "activée",
+      "on"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#e8613c",
+  "message0": "🪶 gravité de %1 : %2",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_gravity"
+ },
+ {
+  "args0": [
+   {
+    "max": 20,
+    "min": 0,
+    "name": "POWER",
+    "type": "field_number",
+    "value": 3
+   },
+   {
+    "checked": false,
+    "name": "FIRE",
+    "type": "field_checkbox"
+   }
+  ],
+  "colour": "#e8613c",
+  "message0": "💣 explosion puissance %1 avec feu %2",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_explode"
+ },
+ {
+  "args0": [
+   {
+    "kind": "block",
+    "name": "BLOCK",
+    "type": "field_mc"
+   },
+   {
+    "max": 64,
+    "min": -64,
+    "name": "X",
+    "precision": 1,
+    "type": "field_number",
+    "value": 0
+   },
+   {
+    "max": 64,
+    "min": -64,
+    "name": "Y",
+    "precision": 1,
+    "type": "field_number",
+    "value": 1
+   },
+   {
+    "max": 64,
+    "min": -64,
+    "name": "Z",
+    "precision": 1,
+    "type": "field_number",
+    "value": 0
+   }
+  ],
+  "colour": "#2f9e5b",
+  "message0": "🧱 placer %1 à x %2 y %3 z %4",
+  "nextStatement": null,
+  "previousStatement": null,
+  "tooltip": "Position relative à l’événement",
+  "type": "act_setblock"
+ },
+ {
+  "args0": [
+   {
+    "kind": "entity",
+    "name": "ENTITY",
+    "type": "field_mc"
+   }
+  ],
+  "colour": "#2f9e5b",
+  "message0": "🐾 faire apparaître %1 ici",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_summon"
+ },
+ {
+  "args0": [
+   {
+    "name": "WEATHER",
+    "options": [
+     [
+      "beau temps",
+      "clear"
+     ],
+     [
+      "pluie",
+      "rain"
+     ],
+     [
+      "orage",
+      "thunder"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#2f9e5b",
+  "message0": "🌦️ météo : %1",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_weather"
+ },
+ {
+  "args0": [
+   {
+    "name": "TIME",
+    "options": [
+     [
+      "matin",
+      "day"
+     ],
+     [
+      "midi",
+      "noon"
+     ],
+     [
+      "soir",
+      "night"
+     ],
+     [
+      "minuit",
+      "midnight"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#2f9e5b",
+  "message0": "🕒 mettre l’heure : %1",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_time"
+ },
+ {
+  "args0": [
+   {
+    "kind": "sound",
+    "name": "SOUND",
+    "type": "field_mc"
+   },
+   {
+    "max": 10,
+    "min": 0,
+    "name": "VOLUME",
+    "type": "field_number",
+    "value": 1
+   },
+   {
+    "max": 2,
+    "min": 0.5,
+    "name": "PITCH",
+    "type": "field_number",
+    "value": 1
+   }
+  ],
+  "colour": "#2f9e5b",
+  "message0": "🔊 jouer le son %1 volume %2 hauteur %3",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_sound"
+ },
+ {
+  "args0": [
+   {
+    "kind": "particle",
+    "name": "PARTICLE",
+    "type": "field_mc"
+   },
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#2f9e5b",
+  "message0": "✨ particules %1 autour de %2",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_particle"
+ },
+ {
+  "args0": [
+   {
+    "name": "CMD",
+    "text": "say Bonjour",
+    "type": "field_input"
+   },
+   {
+    "name": "AS",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "le monde",
+      "world"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#2f9e5b",
+  "message0": "⌨️ commande / %1 en tant que %2",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_command"
+ },
+ {
+  "args0": [
+   {
+    "max": 2304,
+    "min": 1,
+    "name": "COUNT",
+    "precision": 1,
+    "type": "field_number",
+    "value": 1
+   },
+   {
+    "kind": "item",
+    "name": "ITEM",
+    "type": "field_mc"
+   },
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#4c8bf5",
+  "message0": "🧺 retirer %1 × %2 de l’inventaire de %3",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_take_item"
+ },
+ {
+  "args0": [
+   {
+    "max": 64,
+    "min": 1,
+    "name": "COUNT",
+    "precision": 1,
+    "type": "field_number",
+    "value": 1
+   },
+   {
+    "kind": "item_only",
+    "name": "ITEM",
+    "type": "field_mc"
+   },
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#4c8bf5",
+  "message0": "📦 faire tomber %1 × %2 sur %3",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_drop_item"
+ },
+ {
+  "args0": [
+   {
+    "kind": "loot",
+    "name": "LOOT",
+    "type": "field_mc"
+   },
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#4c8bf5",
+  "message0": "🎁 donner le butin %1 à %2",
+  "nextStatement": null,
+  "previousStatement": null,
+  "tooltip": "Tire au sort le contenu d’une table de butin et le donne",
+  "type": "act_loot_give"
+ },
+ {
+  "args0": [
+   {
+    "kind": "loot",
+    "name": "LOOT",
+    "type": "field_mc"
+   }
+  ],
+  "colour": "#4c8bf5",
+  "message0": "💰 faire tomber le butin %1 ici",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_loot_drop"
+ },
+ {
+  "args0": [
+   {
+    "name": "TEXT",
+    "text": "Victoire !",
+    "type": "field_input"
+   },
+   {
+    "name": "MODE",
+    "options": [
+     [
+      "grand titre",
+      "title"
+     ],
+     [
+      "sous-titre",
+      "subtitle"
+     ],
+     [
+      "barre d’action",
+      "actionbar"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#4c8bf5",
+  "message0": "🪧 afficher %1 en %2 à %3",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_title"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "max": 20,
+    "min": 1,
+    "name": "AMOUNT",
+    "precision": 1,
+    "type": "field_number",
+    "value": 4
+   }
+  ],
+  "colour": "#9b59b6",
+  "message0": "🍗 nourrir %1 de %2 points",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_feed"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#9b59b6",
+  "message0": "☠️ éliminer %1",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_kill"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#9b59b6",
+  "message0": "🧼 retirer tous les effets de %1",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_clear_effects"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#9b59b6",
+  "message0": "🛏️ point de réapparition de %1 ici",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_spawnpoint"
+ },
+ {
+  "args0": [
+   {
+    "kind": "structure",
+    "name": "STRUCT",
+    "type": "field_mc"
+   }
+  ],
+  "colour": "#2f9e5b",
+  "message0": "🏠 construire la structure %1 ici",
+  "nextStatement": null,
+  "previousStatement": null,
+  "tooltip": "Place une structure du mod à la position de l’événement (coffres et butin compris)",
+  "type": "act_place_structure"
+ },
+ {
+  "args0": [
+   {
+    "max": 72000,
+    "min": 1,
+    "name": "TICKS",
+    "precision": 1,
+    "type": "field_number",
+    "value": 20
+   },
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#5ba55b",
+  "message0": "⏳ attendre %1 ticks puis %2 %3",
+  "nextStatement": null,
+  "previousStatement": null,
+  "tooltip": "20 ticks = 1 seconde. Le reste du programme continue sans attendre.",
+  "type": "ctl_wait"
+ },
+ {
+  "args0": [
+   {
+    "name": "SHAPE",
+    "options": [
+     [
+      "anneau",
+      "ring"
+     ],
+     [
+      "spirale",
+      "spiral"
+     ],
+     [
+      "aura",
+      "aura"
+     ],
+     [
+      "colonne",
+      "column"
+     ],
+     [
+      "explosion",
+      "burst"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "kind": "particle",
+    "name": "PARTICLE",
+    "type": "field_mc"
+   },
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "max": 10,
+    "min": 0.2,
+    "name": "RADIUS",
+    "type": "field_number",
+    "value": 1
+   }
+  ],
+  "colour": "#00a6c8",
+  "message0": "🌀 effet %1 de %2 autour de %3 rayon %4",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_effect_shape"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "name": "ON",
+    "options": [
+     [
+      "activé",
+      "on"
+     ],
+     [
+      "désactivé",
+      "off"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#00a6c8",
+  "message0": "💡 contour lumineux sur %1 : %2",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_glow"
+ },
+ {
+  "args0": [
+   {
+    "name": "NAME",
+    "text": "compteur",
+    "type": "field_input"
+   },
+   {
+    "name": "SCOPE",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "le monde",
+      "world"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "check": "Number",
+    "name": "VALUE",
+    "type": "input_value"
+   }
+  ],
+  "colour": "#7b61ff",
+  "inputsInline": true,
+  "message0": "🧠 mémoire %1 de %2 = %3",
+  "nextStatement": null,
+  "previousStatement": null,
+  "tooltip": "Retient un nombre (sur l’entité / le joueur : sauvegardé avec lui ; sur le monde : jusqu’au redémarrage du serveur)",
+  "type": "act_mem_set"
+ },
+ {
+  "args0": [
+   {
+    "check": "Number",
+    "name": "VALUE",
+    "type": "input_value"
+   },
+   {
+    "name": "NAME",
+    "text": "compteur",
+    "type": "field_input"
+   },
+   {
+    "name": "SCOPE",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "le monde",
+      "world"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#7b61ff",
+  "inputsInline": true,
+  "message0": "🧠 ajouter %1 à la mémoire %2 de %3",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_mem_add"
+ },
+ {
+  "args0": [
+   {
+    "name": "VALUE",
+    "type": "input_value"
+   }
+  ],
+  "colour": "#ff6f91",
+  "message0": "↩️ renvoyer %1",
+  "previousStatement": null,
+  "tooltip": "Termine la carte et renvoie le résultat (condition : vrai/faux, valeur : nombre)",
+  "type": "card_return"
+ },
+ {
+  "colour": "#c0392b",
+  "message0": "🚫 annuler l’événement (empêcher l’action)",
+  "nextStatement": null,
+  "previousStatement": null,
+  "tooltip": "Empêche ce qui allait se passer : casser / poser un bloc, blessure, clic, message de chat, apparition…",
+  "type": "act_cancel"
+ },
+ {
+  "colour": "#5ba55b",
+  "message0": "⏹️ arrêter ici",
+  "previousStatement": null,
+  "tooltip": "Les blocs suivants ne sont pas exécutés",
+  "type": "ctl_stop"
+ },
+ {
+  "args0": [
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#5ba55b",
+  "message0": "👥 pour chaque joueur connecté %1 %2",
+  "nextStatement": null,
+  "previousStatement": null,
+  "tooltip": "Dans la boucle : le joueur et l’entité = chaque joueur",
+  "type": "ctl_for_players"
+ },
+ {
+  "args0": [
+   {
+    "kind": "entity_any",
+    "name": "ENTITY",
+    "type": "field_mc"
+   },
+   {
+    "max": 128,
+    "min": 1,
+    "name": "RADIUS",
+    "precision": 1,
+    "type": "field_number",
+    "value": 8
+   },
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#5ba55b",
+  "message0": "🐾 pour chaque %1 à moins de %2 blocs %3 %4",
+  "nextStatement": null,
+  "previousStatement": null,
+  "tooltip": "Dans la boucle : l’entité = chacune d’elles, l’autre entité = l’entité d’origine",
+  "type": "ctl_for_entities"
+ },
+ {
+  "args0": [
+   {
+    "check": "Boolean",
+    "name": "COND",
+    "type": "input_value"
+   },
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#5ba55b",
+  "message0": "🔁 répéter tant que %1 %2 %3",
+  "nextStatement": null,
+  "previousStatement": null,
+  "tooltip": "Maximum 1000 tours (sécurité)",
+  "type": "ctl_repeat_while"
+ },
+ {
+  "args0": [
+   {
+    "max": 64,
+    "min": 1,
+    "name": "COUNT",
+    "precision": 1,
+    "type": "field_number",
+    "value": 1
+   },
+   {
+    "kind": "entity",
+    "name": "ENTITY",
+    "type": "field_mc"
+   },
+   {
+    "max": 64,
+    "min": -64,
+    "name": "X",
+    "type": "field_number",
+    "value": 0
+   },
+   {
+    "max": 64,
+    "min": -64,
+    "name": "Y",
+    "type": "field_number",
+    "value": 1
+   },
+   {
+    "max": 64,
+    "min": -64,
+    "name": "Z",
+    "type": "field_number",
+    "value": 0
+   }
+  ],
+  "colour": "#2f9e5b",
+  "message0": "🐾 faire apparaître %1 × %2 à x %3 y %4 z %5",
+  "nextStatement": null,
+  "previousStatement": null,
+  "tooltip": "Position relative à l’événement. Les créatures apparaissent comme naturellement (équipement aléatoire compris)",
+  "type": "act_summon_count"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "kind": "item_only",
+    "name": "ITEM",
+    "type": "field_mc"
+   },
+   {
+    "name": "SLOT",
+    "options": [
+     [
+      "main droite",
+      "mainhand"
+     ],
+     [
+      "main gauche",
+      "offhand"
+     ],
+     [
+      "tête",
+      "head"
+     ],
+     [
+      "torse",
+      "chest"
+     ],
+     [
+      "jambes",
+      "legs"
+     ],
+     [
+      "pieds",
+      "feet"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#9b59b6",
+  "message0": "🛡️ équiper %1 de %2 sur %3",
+  "nextStatement": null,
+  "previousStatement": null,
+  "tooltip": "Arme, outil, armure ou n’importe quel objet / bloc",
+  "type": "act_equip"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "kind": "enchantment",
+    "name": "ENCH",
+    "type": "field_mc"
+   },
+   {
+    "max": 10,
+    "min": 1,
+    "name": "LEVEL",
+    "precision": 1,
+    "type": "field_number",
+    "value": 1
+   }
+  ],
+  "colour": "#9b59b6",
+  "message0": "✨ enchanter l’objet en main de %1 : %2 niveau %3",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_enchant"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "name": "TEXT",
+    "text": "Gardien",
+    "type": "field_input"
+   }
+  ],
+  "colour": "#9b59b6",
+  "message0": "🏷️ nommer %1 : %2",
+  "nextStatement": null,
+  "previousStatement": null,
+  "tooltip": "Nom affiché au-dessus de l’entité ({player}, {value}… acceptés)",
+  "type": "act_name"
+ },
+ {
+  "args0": [
+   {
+    "name": "A",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "name": "B",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#9b59b6",
+  "message0": "🐴 faire monter %1 sur %2",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_ride"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#9b59b6",
+  "message0": "🪂 faire descendre %1",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_dismount"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "check": "Number",
+    "name": "VALUE",
+    "type": "input_value"
+   }
+  ],
+  "colour": "#9b59b6",
+  "inputsInline": true,
+  "message0": "❤️ mettre la vie de %1 à %2",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_set_health"
+ },
+ {
+  "args0": [
+   {
+    "name": "ATTR",
+    "options": [
+     [
+      "la vie max",
+      "max_health"
+     ],
+     [
+      "la vitesse",
+      "movement_speed"
+     ],
+     [
+      "les dégâts d’attaque",
+      "attack_damage"
+     ],
+     [
+      "l’armure",
+      "armor"
+     ],
+     [
+      "la résistance au recul",
+      "knockback_resistance"
+     ],
+     [
+      "la taille (1.21)",
+      "scale"
+     ],
+     [
+      "la force de saut (1.21)",
+      "jump_strength"
+     ],
+     [
+      "la gravité (1.21)",
+      "gravity"
+     ],
+     [
+      "la hauteur de marche (1.21)",
+      "step_height"
+     ],
+     [
+      "la vitesse d’attaque",
+      "attack_speed"
+     ],
+     [
+      "la chance",
+      "luck"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "check": "Number",
+    "name": "VALUE",
+    "type": "input_value"
+   }
+  ],
+  "colour": "#9b59b6",
+  "inputsInline": true,
+  "message0": "📈 mettre %1 de %2 à %3",
+  "nextStatement": null,
+  "previousStatement": null,
+  "tooltip": "Change durablement une caractéristique",
+  "type": "act_attribute"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#9b59b6",
+  "message0": "😠 la créature attaque %1",
+  "nextStatement": null,
+  "previousStatement": null,
+  "tooltip": "L’entité (une créature) prend pour cible…",
+  "type": "act_set_target"
+ },
+ {
+  "args0": [
+   {
+    "name": "A",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "name": "B",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#9b59b6",
+  "message0": "🌀 téléporter %1 vers %2",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_tp_to"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "check": "Number",
+    "name": "X",
+    "type": "input_value"
+   },
+   {
+    "check": "Number",
+    "name": "Y",
+    "type": "input_value"
+   },
+   {
+    "check": "Number",
+    "name": "Z",
+    "type": "input_value"
+   }
+  ],
+  "colour": "#9b59b6",
+  "inputsInline": true,
+  "message0": "📍 téléporter %1 à x %2 y %3 z %4",
+  "nextStatement": null,
+  "previousStatement": null,
+  "tooltip": "Coordonnées absolues (calculées si besoin)",
+  "type": "act_tp_abs"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#2f9e5b",
+  "message0": "⚡ faire tomber la foudre sur %1",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_lightning"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "name": "MODE",
+    "options": [
+     [
+      "survie",
+      "survival"
+     ],
+     [
+      "créatif",
+      "creative"
+     ],
+     [
+      "aventure",
+      "adventure"
+     ],
+     [
+      "spectateur",
+      "spectator"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#4c8bf5",
+  "message0": "🎮 mode de jeu de %1 : %2",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_gamemode"
+ },
+ {
+  "args0": [
+   {
+    "max": 1000,
+    "min": -1000,
+    "name": "AMOUNT",
+    "precision": 1,
+    "type": "field_number",
+    "value": 1
+   },
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#4c8bf5",
+  "message0": "⭐ donner %1 niveaux d’XP à %2",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_xp_levels"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#4c8bf5",
+  "message0": "🗑️ vider l’inventaire de %1",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_clear_inventory"
+ },
+ {
+  "args0": [
+   {
+    "kind": "block_only",
+    "name": "BLOCK",
+    "type": "field_mc"
+   },
+   {
+    "max": 32,
+    "min": -32,
+    "name": "X1",
+    "precision": 1,
+    "type": "field_number",
+    "value": -1
+   },
+   {
+    "max": 32,
+    "min": -32,
+    "name": "Y1",
+    "precision": 1,
+    "type": "field_number",
+    "value": 0
+   },
+   {
+    "max": 32,
+    "min": -32,
+    "name": "Z1",
+    "precision": 1,
+    "type": "field_number",
+    "value": -1
+   },
+   {
+    "max": 32,
+    "min": -32,
+    "name": "X2",
+    "precision": 1,
+    "type": "field_number",
+    "value": 1
+   },
+   {
+    "max": 32,
+    "min": -32,
+    "name": "Y2",
+    "precision": 1,
+    "type": "field_number",
+    "value": 2
+   },
+   {
+    "max": 32,
+    "min": -32,
+    "name": "Z2",
+    "precision": 1,
+    "type": "field_number",
+    "value": 1
+   }
+  ],
+  "colour": "#2f9e5b",
+  "message0": "🧱 remplir de %1 de x %2 y %3 z %4 à x %5 y %6 z %7",
+  "nextStatement": null,
+  "previousStatement": null,
+  "tooltip": "Zone relative à l’événement (max 32 blocs)",
+  "type": "act_fill"
+ },
+ {
+  "args0": [
+   {
+    "max": 64,
+    "min": -64,
+    "name": "X",
+    "precision": 1,
+    "type": "field_number",
+    "value": 0
+   },
+   {
+    "max": 64,
+    "min": -64,
+    "name": "Y",
+    "precision": 1,
+    "type": "field_number",
+    "value": 0
+   },
+   {
+    "max": 64,
+    "min": -64,
+    "name": "Z",
+    "precision": 1,
+    "type": "field_number",
+    "value": 0
+   },
+   {
+    "checked": true,
+    "name": "DROP",
+    "type": "field_checkbox"
+   }
+  ],
+  "colour": "#2f9e5b",
+  "message0": "💥 casser le bloc à x %1 y %2 z %3 en le récupérant %4",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_break_block"
+ },
+ {
+  "args0": [
+   {
+    "name": "RULE",
+    "options": [
+     [
+      "garder l’inventaire",
+      "keepInventory"
+     ],
+     [
+      "cycle jour/nuit",
+      "doDaylightCycle"
+     ],
+     [
+      "cycle de la météo",
+      "doWeatherCycle"
+     ],
+     [
+      "apparition des monstres",
+      "doMobSpawning"
+     ],
+     [
+      "les monstres cassent des blocs",
+      "mobGriefing"
+     ],
+     [
+      "propagation du feu",
+      "doFireTick"
+     ],
+     [
+      "régénération naturelle",
+      "naturalRegeneration"
+     ],
+     [
+      "dégâts de chute",
+      "fallDamage"
+     ],
+     [
+      "réapparition immédiate",
+      "doImmediateRespawn"
+     ],
+     [
+      "masquer les coordonnées (F3)",
+      "reducedDebugInfo"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "name": "VALUE",
+    "options": [
+     [
+      "activée",
+      "true"
+     ],
+     [
+      "désactivée",
+      "false"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#2f9e5b",
+  "message0": "📜 règle du jeu %1 : %2",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_gamerule"
+ },
+ {
+  "args0": [
+   {
+    "name": "TEXT",
+    "text": "valeur = {value}",
+    "type": "field_input"
+   }
+  ],
+  "colour": "#7f8c8d",
+  "message0": "📝 noter dans le journal %1",
+  "nextStatement": null,
+  "previousStatement": null,
+  "tooltip": "Écrit dans la console du jeu (pour vérifier son programme)",
+  "type": "act_log"
+ },
+ {
+  "args0": [
+   {
+    "kind": "menu",
+    "name": "MENU",
+    "type": "field_mc"
+   }
+  ],
+  "colour": "#d14d8b",
+  "message0": "🖼️ ouvrir le menu %1",
+  "nextStatement": null,
+  "previousStatement": null,
+  "tooltip": "Fonctionne depuis un clic sur un bloc / un objet",
+  "type": "act_open_menu"
+ },
+ {
+  "args0": [
+   {
+    "max": 100,
+    "min": 0,
+    "name": "PERCENT",
+    "type": "field_number",
+    "value": 50
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "🎲 %1 % de chance",
+  "output": "Boolean",
+  "type": "cond_chance"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "%1 est accroupi",
+  "output": "Boolean",
+  "type": "cond_sneaking"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "kind": "item",
+    "name": "ITEM",
+    "type": "field_mc"
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "%1 tient %2",
+  "output": "Boolean",
+  "type": "cond_holding"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "%1 est au sol",
+  "output": "Boolean",
+  "type": "cond_on_ground"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "%1 est dans l’eau",
+  "output": "Boolean",
+  "type": "cond_in_water"
+ },
+ {
+  "colour": "#16a3a3",
+  "message0": "l’entité est un joueur",
+  "output": "Boolean",
+  "type": "cond_is_player"
+ },
+ {
+  "args0": [
+   {
+    "kind": "entity",
+    "name": "ENTITY",
+    "type": "field_mc"
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "l’entité est %1",
+  "output": "Boolean",
+  "type": "cond_entity_is"
+ },
+ {
+  "colour": "#16a3a3",
+  "message0": "☀️ il fait jour",
+  "output": "Boolean",
+  "type": "cond_day"
+ },
+ {
+  "colour": "#16a3a3",
+  "message0": "🌙 il fait nuit",
+  "output": "Boolean",
+  "type": "cond_night"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "🔥 %1 est en feu",
+  "output": "Boolean",
+  "type": "cond_on_fire"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "🌋 %1 est dans la lave",
+  "output": "Boolean",
+  "type": "cond_in_lava"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "kind": "block",
+    "name": "BLOCK",
+    "type": "field_mc"
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "✋ %1 touche %2",
+  "output": "Boolean",
+  "tooltip": "Vrai si un bloc de ce type est en contact avec l’entité (feu, lave, cactus…)",
+  "type": "cond_touching"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "kind": "block",
+    "name": "BLOCK",
+    "type": "field_mc"
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "👣 %1 est debout sur %2",
+  "output": "Boolean",
+  "type": "cond_standing_on"
+ },
+ {
+  "args0": [
+   {
+    "kind": "block",
+    "name": "BLOCK",
+    "type": "field_mc"
+   },
+   {
+    "max": 8,
+    "min": 1,
+    "name": "RADIUS",
+    "precision": 1,
+    "type": "field_number",
+    "value": 3
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "📡 %1 à moins de %2 blocs",
+  "output": "Boolean",
+  "type": "cond_block_near"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "kind": "effect",
+    "name": "EFFECT",
+    "type": "field_mc"
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "🧪 %1 a l’effet %2",
+  "output": "Boolean",
+  "type": "cond_has_effect"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "🌧️ %1 est sous la pluie",
+  "output": "Boolean",
+  "type": "cond_in_rain"
+ },
+ {
+  "args0": [
+   {
+    "kind": "biome",
+    "name": "BIOME",
+    "type": "field_mc"
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "🌲 on est dans %1",
+  "output": "Boolean",
+  "type": "cond_biome"
+ },
+ {
+  "colour": "#16a3a3",
+  "message0": "🎨 le joueur est en créatif",
+  "output": "Boolean",
+  "type": "cond_creative"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "max": 2304,
+    "min": 1,
+    "name": "COUNT",
+    "precision": 1,
+    "type": "field_number",
+    "value": 1
+   },
+   {
+    "kind": "item",
+    "name": "ITEM",
+    "type": "field_mc"
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "🎒 %1 possède au moins %2 × %3",
+  "output": "Boolean",
+  "type": "cond_has_item"
+ },
+ {
+  "colour": "#16a3a3",
+  "message0": "⛈️ il y a de l’orage",
+  "output": "Boolean",
+  "type": "cond_thunder"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "🏃 %1 court",
+  "output": "Boolean",
+  "type": "cond_sprinting"
+ },
+ {
+  "colour": "#16a3a3",
+  "message0": "🕊️ le joueur vole",
+  "output": "Boolean",
+  "type": "cond_flying"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "👶 %1 est un bébé",
+  "output": "Boolean",
+  "type": "cond_baby"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "☁️ %1 voit le ciel",
+  "output": "Boolean",
+  "type": "cond_sky"
+ },
+ {
+  "args0": [
+   {
+    "kind": "dimension",
+    "name": "DIM",
+    "type": "field_mc"
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "🌐 on est dans %1",
+  "output": "Boolean",
+  "type": "cond_dimension"
+ },
+ {
+  "colour": "#16a3a3",
+  "message0": "🌧️ il pleut",
+  "output": "Boolean",
+  "type": "cond_rain"
+ },
+ {
+  "colour": "#16a3a3",
+  "message0": "⚡ le bloc reçoit du courant redstone",
+  "output": "Boolean",
+  "type": "cond_powered"
+ },
+ {
+  "args0": [
+   {
+    "max": 64,
+    "min": -64,
+    "name": "X",
+    "precision": 1,
+    "type": "field_number",
+    "value": 0
+   },
+   {
+    "max": 64,
+    "min": -64,
+    "name": "Y",
+    "precision": 1,
+    "type": "field_number",
+    "value": -1
+   },
+   {
+    "max": 64,
+    "min": -64,
+    "name": "Z",
+    "precision": 1,
+    "type": "field_number",
+    "value": 0
+   },
+   {
+    "kind": "block",
+    "name": "BLOCK",
+    "type": "field_mc"
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "🧱 le bloc à x %1 y %2 z %3 est %4",
+  "output": "Boolean",
+  "tooltip": "Position relative à l’événement",
+  "type": "cond_block_at"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "kind": "entity_any",
+    "name": "ENTITY",
+    "type": "field_mc"
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "%1 est %2",
+  "output": "Boolean",
+  "type": "cond_target_is"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "%1 existe",
+  "output": "Boolean",
+  "tooltip": "Par exemple : y a-t-il un attaquant ?",
+  "type": "cond_exists"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "kind": "item",
+    "name": "ITEM",
+    "type": "field_mc"
+   },
+   {
+    "name": "SLOT",
+    "options": [
+     [
+      "main droite",
+      "mainhand"
+     ],
+     [
+      "main gauche",
+      "offhand"
+     ],
+     [
+      "tête",
+      "head"
+     ],
+     [
+      "torse",
+      "chest"
+     ],
+     [
+      "jambes",
+      "legs"
+     ],
+     [
+      "pieds",
+      "feet"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "%1 a %2 sur %3",
+  "output": "Boolean",
+  "type": "cond_wearing"
+ },
+ {
+  "args0": [
+   {
+    "name": "TEXT",
+    "text": "aide",
+    "type": "field_input"
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "💬 le message contient %1",
+  "output": "Boolean",
+  "tooltip": "Pour l’événement « message de chat »",
+  "type": "cond_message"
+ },
+ {
+  "args0": [
+   {
+    "kind": "entity_any",
+    "name": "ENTITY",
+    "type": "field_mc"
+   },
+   {
+    "max": 128,
+    "min": 1,
+    "name": "RADIUS",
+    "precision": 1,
+    "type": "field_number",
+    "value": 8
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "👀 il y a %1 à moins de %2 blocs",
+  "output": "Boolean",
+  "type": "cond_entities_near"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "😈 %1 est un monstre",
+  "output": "Boolean",
+  "type": "cond_hostile"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "❤️ vie de %1",
+  "output": "Number",
+  "type": "val_health"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "📏 hauteur Y de %1",
+  "output": "Number",
+  "type": "val_y"
+ },
+ {
+  "colour": "#16a3a3",
+  "message0": "🕒 heure du monde (0-24000)",
+  "output": "Number",
+  "type": "val_time"
+ },
+ {
+  "args0": [
+   {
+    "name": "AXIS",
+    "options": [
+     [
+      "X",
+      "x"
+     ],
+     [
+      "Y",
+      "y"
+     ],
+     [
+      "Z",
+      "z"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "📍 %1 de %2",
+  "output": "Number",
+  "type": "val_coord"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "🍗 faim de %1",
+  "output": "Number",
+  "type": "val_food"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "✨ niveau d’XP de %1",
+  "output": "Number",
+  "type": "val_xp"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "🛡️ armure de %1",
+  "output": "Number",
+  "type": "val_armor"
+ },
+ {
+  "colour": "#16a3a3",
+  "message0": "💡 lumière ici (0-15)",
+  "output": "Number",
+  "type": "val_light"
+ },
+ {
+  "args0": [
+   {
+    "kind": "item",
+    "name": "ITEM",
+    "type": "field_mc"
+   },
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "🎒 nombre de %1 chez %2",
+  "output": "Number",
+  "type": "val_count"
+ },
+ {
+  "colour": "#16a3a3",
+  "message0": "📏 distance entre l’entité et le joueur",
+  "output": "Number",
+  "type": "val_distance"
+ },
+ {
+  "colour": "#16a3a3",
+  "message0": "👥 joueurs connectés",
+  "output": "Number",
+  "type": "val_players"
+ },
+ {
+  "args0": [
+   {
+    "name": "NAME",
+    "text": "compteur",
+    "type": "field_input"
+   },
+   {
+    "name": "SCOPE",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "le monde",
+      "world"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#7b61ff",
+  "message0": "🧠 mémoire %1 de %2",
+  "output": "Number",
+  "type": "val_mem"
+ },
+ {
+  "colour": "#16a3a3",
+  "message0": "📊 valeur de l’événement",
+  "output": "Number",
+  "tooltip": "Dégâts reçus, niveaux gagnés, nombre tapé après une commande, hauteur de chute…",
+  "type": "val_value"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "💗 vie max de %1",
+  "output": "Number",
+  "type": "val_max_health"
+ },
+ {
+  "colour": "#16a3a3",
+  "message0": "📅 jour numéro",
+  "output": "Number",
+  "type": "val_day"
+ },
+ {
+  "args0": [
+   {
+    "kind": "entity_any",
+    "name": "ENTITY",
+    "type": "field_mc"
+   },
+   {
+    "max": 128,
+    "min": 1,
+    "name": "RADIUS",
+    "precision": 1,
+    "type": "field_number",
+    "value": 8
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "🔢 nombre de %1 à moins de %2 blocs",
+  "output": "Number",
+  "type": "val_entities_near"
+ },
+ {
+  "args0": [
+   {
+    "name": "MIN",
+    "type": "field_number",
+    "value": 0
+   },
+   {
+    "name": "MAX",
+    "type": "field_number",
+    "value": 1
+   }
+  ],
+  "colour": "#16a3a3",
+  "message0": "🎲 nombre au hasard entre %1 et %2",
+  "output": "Number",
+  "tooltip": "Nombre à virgule",
+  "type": "val_random"
+ },
+ {
+  "args0": [
+   {
+    "kind": "param",
+    "name": "PARAM",
+    "type": "field_mc"
+   }
+  ],
+  "colour": "#ff6f91",
+  "message0": "📥 paramètre %1",
+  "output": null,
+  "type": "card_param"
+ },
+ {
+  "args0": [
+   {
+    "kind": "param_any",
+    "name": "PARAM",
+    "type": "field_mc"
+   },
+   {
+    "name": "VALUE",
+    "text": "",
+    "type": "field_input"
+   }
+  ],
+  "colour": "#ff6f91",
+  "inputsInline": true,
+  "message0": "📋 paramètre %1 est %2",
+  "output": "Boolean",
+  "tooltip": "Compare un paramètre (liste de choix, texte, entité, objet…) à une valeur écrite. Les majuscules ne comptent pas pour le texte.",
+  "type": "card_param_is"
+ },
+ {
+  "args0": [
+   {
+    "kind": "param_who",
+    "name": "PARAM",
+    "type": "field_mc"
+   },
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#ff6f91",
+  "message0": "🎯 pour %1 %2 %3",
+  "nextStatement": null,
+  "previousStatement": null,
+  "tooltip": "Dedans, « l’entité » (et « le joueur » si c’est un joueur) désigne celui choisi dans le paramètre « qui ».",
+  "type": "card_as"
+ },
+ {
+  "args0": [
+   {
+    "kind": "param_pos",
+    "name": "PARAM",
+    "type": "field_mc"
+   },
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#ff6f91",
+  "message0": "📍 à la position %1 %2 %3",
+  "nextStatement": null,
+  "previousStatement": null,
+  "tooltip": "Dedans, les actions « autour / ici » se font à cette position.",
+  "type": "card_at"
+ },
+ {
+  "args0": [
+   {
+    "kind": "var_number",
+    "name": "VAR",
+    "type": "field_mc"
+   },
+   {
+    "name": "OF",
+    "options": [
+     [
+      "(selon la variable)",
+      "auto"
+     ],
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#7b61ff",
+  "inputsInline": true,
+  "message0": "📦 %1 de %2",
+  "output": "Number",
+  "tooltip": "« de » : à qui appartient la valeur (variables par joueur ou par entité). « selon la variable » = le joueur ou l’entité de l’événement.",
+  "type": "var_get_number"
+ },
+ {
+  "args0": [
+   {
+    "kind": "var_text",
+    "name": "VAR",
+    "type": "field_mc"
+   },
+   {
+    "name": "OF",
+    "options": [
+     [
+      "(selon la variable)",
+      "auto"
+     ],
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#7b61ff",
+  "inputsInline": true,
+  "message0": "📦 %1 de %2",
+  "output": "String",
+  "type": "var_get_text"
+ },
+ {
+  "args0": [
+   {
+    "kind": "var_boolean",
+    "name": "VAR",
+    "type": "field_mc"
+   },
+   {
+    "name": "OF",
+    "options": [
+     [
+      "(selon la variable)",
+      "auto"
+     ],
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#7b61ff",
+  "inputsInline": true,
+  "message0": "📦 %1 de %2",
+  "output": "Boolean",
+  "type": "var_get_bool"
+ },
+ {
+  "args0": [
+   {
+    "kind": "var_entity",
+    "name": "VAR",
+    "type": "field_mc"
+   },
+   {
+    "name": "OF",
+    "options": [
+     [
+      "(selon la variable)",
+      "auto"
+     ],
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#7b61ff",
+  "inputsInline": true,
+  "message0": "📦 %1 de %2 existe",
+  "output": "Boolean",
+  "type": "var_entity_exists"
+ },
+ {
+  "args0": [
+   {
+    "kind": "var_value",
+    "name": "VAR",
+    "type": "field_mc"
+   },
+   {
+    "name": "OF",
+    "options": [
+     [
+      "(selon la variable)",
+      "auto"
+     ],
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "name": "VALUE",
+    "type": "input_value"
+   }
+  ],
+  "colour": "#7b61ff",
+  "inputsInline": true,
+  "message0": "📦 mettre %1 de %2 à %3",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "var_set"
+ },
+ {
+  "args0": [
+   {
+    "check": "Number",
+    "name": "VALUE",
+    "type": "input_value"
+   },
+   {
+    "kind": "var_number",
+    "name": "VAR",
+    "type": "field_mc"
+   },
+   {
+    "name": "OF",
+    "options": [
+     [
+      "(selon la variable)",
+      "auto"
+     ],
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#7b61ff",
+  "inputsInline": true,
+  "message0": "📦 ajouter %1 à %2 de %3",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "var_add"
+ },
+ {
+  "args0": [
+   {
+    "name": "WHO",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ],
+     [
+      "personne (vider)",
+      "none"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "kind": "var_entity",
+    "name": "VAR",
+    "type": "field_mc"
+   },
+   {
+    "name": "OF",
+    "options": [
+     [
+      "(selon la variable)",
+      "auto"
+     ],
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#7b61ff",
+  "inputsInline": true,
+  "message0": "📦 retenir %1 dans %2 de %3",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "var_set_entity"
+ },
+ {
+  "args0": [
+   {
+    "kind": "var_entity",
+    "name": "VAR",
+    "type": "field_mc"
+   },
+   {
+    "name": "OF",
+    "options": [
+     [
+      "(selon la variable)",
+      "auto"
+     ],
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   },
+   {
+    "type": "input_dummy"
+   },
+   {
+    "name": "DO",
+    "type": "input_statement"
+   }
+  ],
+  "colour": "#7b61ff",
+  "message0": "🎯 pour l’entité de %1 de %2 %3 %4",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "var_as"
+ },
+ {
+  "args0": [
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#d14d8b",
+  "inputsInline": true,
+  "message0": "💬 nom de %1",
+  "output": "String",
+  "type": "val_name_of"
+ },
+ {
+  "colour": "#d14d8b",
+  "inputsInline": true,
+  "message0": "💬 texte de l’événement",
+  "output": "String",
+  "type": "val_event_text"
+ },
+ {
+  "args0": [
+   {
+    "name": "A",
+    "type": "input_value"
+   },
+   {
+    "name": "B",
+    "type": "input_value"
+   }
+  ],
+  "colour": "#16a3a3",
+  "inputsInline": true,
+  "message0": "%1 est le même texte que %2",
+  "output": "Boolean",
+  "type": "cond_text_equals"
+ },
+ {
+  "args0": [
+   {
+    "name": "TEXT",
+    "type": "input_value"
+   },
+   {
+    "name": "TARGET",
+    "options": [
+     [
+      "l’entité",
+      "entity"
+     ],
+     [
+      "le joueur",
+      "player"
+     ],
+     [
+      "l’autre entité (cible / attaquant)",
+      "target"
+     ]
+    ],
+    "type": "field_dropdown"
+   }
+  ],
+  "colour": "#4c8bf5",
+  "inputsInline": true,
+  "message0": "💬 envoyer %1 à %2",
+  "nextStatement": null,
+  "previousStatement": null,
+  "type": "act_message_text"
+ }
+]

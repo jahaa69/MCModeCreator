@@ -27,6 +27,14 @@ export function catalog(kind: CatalogKind, mc = '1.21.1'): CatalogEntry[] {
   return list;
 }
 
+/** Entrées vanilla avec leur disponibilité (only = '20' ou '21' si propre à une seule version) */
+export function catalogRows(kind: CatalogKind): (CatalogEntry & { only?: '20' | '21' })[] {
+  const seen = new Set<string>();
+  return (DATA[kind] || []).filter(([id]) => !seen.has(id) && !!seen.add(id)).map(([id, label, v, group]) => ({
+    id: 'minecraft:' + id, label: kind === 'sound' ? soundLabel(id) : label, group, only: (v || undefined) as '20' | '21' | undefined,
+  }));
+}
+
 /** Créatures vivantes uniquement (pour l’apparition, les compagnons…) */
 export const livingEntities = (mc?: string) => catalog('entity', mc).filter((e) => e.group === 'mob');
 

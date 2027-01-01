@@ -2,6 +2,10 @@
 // Le code généré s'appuie sur la variable `ctx` (ModContext) et la classe utilitaire ModActions.
 import type { BlockJson, BlocklyJson } from '../types';
 import { HAT_TYPES } from '../blockly/spec';
+import { getFunction, type JavaHelpers } from '../catalog';
+import { PARAM_MARK, paramTypeInfo, paramVar } from '../lib/cards';
+import type { CardKind, CardParam, ModVariable } from '../types';
+import { initialJava, varKey } from '../lib/variables';
 
 export interface HatCode { type: string; fields: Record<string, any>; code: string }
 
@@ -10,7 +14,7 @@ const n = (v: unknown, def = 0) => { const x = Number(v); return Number.isFinite
 const dbl = (v: unknown, def = 0) => { const x = n(v, def); return Number.isInteger(x) ? `${x}.0` : String(x); };
 const flt = (v: unknown) => dbl(v) + 'F';
 const int = (v: unknown) => String(Math.round(n(v)));
-const who = (v: unknown) => (v === 'player' ? 'ctx.player' : v === 'target' ? 'ctx.target' : 'ctx.entity');
+const who = (v: unknown): string => markVar(v) ?? (v === 'player' ? 'ctx.player' : v === 'target' ? 'ctx.target' : 'ctx.entity');
 const target = (b: BlockJson) => who(b.fields?.TARGET);
 const clean = (v: unknown) => String(v ?? '').replace('$MOD', MODID).replace(/[^a-z0-9_:./#-]/g, '');
 const ATTR_IDS: Record<string, string> = {
@@ -22,26 +26,130 @@ const ATTR_IDS: Record<string, string> = {
 let loopCounter = 0;
 
 /** Cartes personnalisées connues pendant la génération (définies dans le projet) */
-export interface CardInfo { reg: string; kind: 'action' | 'condition' | 'value'; params: { name: string; type: 'number' | 'boolean' }[] }
+export interface CardInfo { reg: string; kind: CardKind; params: CardParam[]; label?: string }
 let cards: CardInfo[] = [];
-let currentCardKind: CardInfo['kind'] | null = null;
+let currentCard: CardInfo | null = null;
+/** Carte dont on compile un bloc « 📣 quand … » (ses paramètres sont utilisables) */
+let hatCard: CardInfo | null = null;
 let lambdaDepth = 0;
 let MODID = 'mod';
 /** Noms des variables Blockly (id → nom) de l'espace de travail en cours */
 let varNames: Record<string, string> = {};
 export function setModId(id: string) { MODID = id; }
-export function setCardContext(list: CardInfo[], current: CardInfo['kind'] | null = null) {
+/** Cartes du projet + carte en cours de compilation (son registryName), s'il y en a une */
+export function setCardContext(list: CardInfo[], currentReg: string | null = null) {
   cards = list;
-  currentCardKind = current;
+  currentCard = currentReg ? list.find((c) => c.reg === currentReg) ?? null : null;
 }
+const currentKind = () => currentCard?.kind ?? null;
+/** Paramètres utilisables ici : ceux du bloc « quand … » en cours, sinon ceux de la carte */
+const scopeParams = (): CardParam[] => (hatCard ?? currentCard)?.params ?? [];
 export const cardMethod = (reg: string) => 'card_' + reg.replace(/[^a-z0-9_]/g, '_');
-export const paramVar = (name: string) => 'p_' + String(name).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9_]/g, '_');
+export { paramVar };
+const simpleName = (s: string) => paramVar(s).slice(2);
+/** Variable d'un paramètre désigné dans un menu déroulant (valeur « mcmparam:p_x »), sinon null */
+const markVar = (v: unknown) => (typeof v === 'string' && v.startsWith(PARAM_MARK) ? v.slice(PARAM_MARK.length).replace(/[^a-z0-9_]/g, '_') : null);
+/** Remplace les paramètres choisis dans les menus (ils atterrissent dans des chaînes Java) par leur variable */
+const resolveMarks = (code: string) => !code.includes(PARAM_MARK) ? code : code
+  .replace(new RegExp(PARAM_MARK + '(p_[a-z0-9_]+)', 'g'), '" + $1 + "')
+  .replace(/"" \+ (p_[a-z0-9_]+)/g, '$1')
+  .replace(/(p_[a-z0-9_]+) \+ ""/g, '$1');
+/** Code Java qui insère {nom} dans un texte : paramètre de la carte ou carte « texte » sans paramètre */
+function placeholder(name: string): string | null {
+  const key = simpleName(name.trim());
+  // Ces mots sont déjà remplacés en jeu par ModActions (joueur, position, valeur de l'événement…)
+  if (['player', 'x', 'y', 'z', 'value', 'text', 'entity', 'target'].includes(key)) return null;
+  const p = scopeParams().find((x) => simpleName(x.name) === key);
+  if (p) {
+    const v = paramVar(p.name);
+    switch (p.type) {
+      case 'number': return `ModActions.fmt(${v})`;
+      case 'boolean': return `(${v} ? "oui" : "non")`;
+      case 'who': return `(${v} != null ? ${v}.getName().getString() : "")`;
+      case 'position': return `${v}.toShortString()`;
+      default: return v;
+    }
+  }
+  const c = cards.find((x) => x.kind === 'text' && !x.params.length && (x.reg === key || (x.label && simpleName(x.label) === key)));
+  if (c && c.reg !== currentCard?.reg) return `ModCards.${cardMethod(c.reg)}(ctx)`;
+  const vr = variables.find((x) => simpleName(x.name) === key);
+  if (vr) {
+    const get = varGet(vr, 'auto');
+    return vr.type === 'number' ? `ModActions.fmt(${get})` : vr.type === 'boolean' ? `(${get} ? "oui" : "non")`
+      : vr.type === 'entity' ? `ModVars.nameOf(${get})` : get;
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------- Variables du gestionnaire
+let variables: ModVariable[] = [];
+export function setVariables(list: ModVariable[] | undefined) { variables = list || []; }
+const findVar = (id: unknown) => variables.find((v) => v.id === id);
+/** (portée Java, propriétaire) d'une variable : 0 = événement, 1 = entité, 2 = monde */
+function varWhere(v: ModVariable, of: unknown): [number, string] {
+  if (v.scope === 'local') return [0, 'null'];
+  if (v.scope === 'world') return [2, 'null'];
+  const owner = of === 'entity' || of === 'player' || of === 'target' ? who(of) : v.scope === 'player' ? 'ctx.player' : 'ctx.entity';
+  return [1, owner];
+}
+const varRaw = (v: ModVariable, of: unknown) => { const [s, o] = varWhere(v, of); return `ModVars.get(ctx, ${s}, ${o}, ${str(varKey(v))}, ${v.saved && v.scope !== 'local'})`; };
+function varGet(v: ModVariable, of: unknown): string {
+  const raw = varRaw(v, of);
+  switch (v.type) {
+    case 'number': return `ModVars.num(${raw}, ${initialJava(v)})`;
+    case 'boolean': return `ModVars.bool(${raw}, ${initialJava(v)})`;
+    case 'text': return `ModVars.text(${raw}, ${initialJava(v)})`;
+    default: return `ModVars.entity(ctx, ${raw})`;
+  }
+}
+function varSet(v: ModVariable, of: unknown, value: string): string {
+  const [s, o] = varWhere(v, of);
+  return `ModVars.set(ctx, ${s}, ${o}, ${str(varKey(v))}, ${v.saved && v.scope !== 'local'}, ${value});`;
+}
+/** Le bloc renvoie-t-il un nombre ? (pour l'écrire sans « .0 » dans un texte) */
+function isNumberBlock(b: BlockJson | undefined): boolean {
+  if (!b) return false;
+  if (b.type.startsWith('math_') || b.type === 'card_param' && scopeParams().find((x) => x.name === b.fields?.PARAM)?.type === 'number') return true;
+  if (b.type === 'var_get_number' || b.type === 'variables_get') return true;
+  const card = b.type.startsWith('card_call_') ? cards.find((c) => 'card_call_' + c.reg === b.type) : null;
+  if (card) return card.kind === 'value';
+  return getFunction(b.type)?.output === 'Number';
+}
+/** Texte Java d'une valeur branchée (nombre sans « .0 », oui/non, texte) */
+function asText(b: BlockJson | undefined): string {
+  if (!b) return '""';
+  if (isNumberBlock(b)) return `ModActions.fmt(${expr(b, '0.0')})`;
+  const fn = getFunction(b.type);
+  if (fn?.output === 'Boolean' || b.type.startsWith('logic_')) return `(${expr(b)} ? "oui" : "non")`;
+  return `String.valueOf(${expr(b, '""')})`;
+}
+/** Chaîne Java d'un texte, avec les {paramètres} remplacés */
+const strP = (s: unknown) => {
+  let out = str(s).replace(/\{([^{}"\\]{1,40})\}/g, (m, name) => { const e = placeholder(name); return e ? `" + ${e} + "` : m; });
+  if (out.startsWith('"" + ')) out = out.slice(5);
+  if (out.endsWith(' + ""')) out = out.slice(0, -5);
+  return out;
+};
+/** Position choisie dans le menu d'un paramètre « position » */
+const posOf = (v: unknown) => {
+  const m = markVar(v);
+  if (m) return m;
+  return v === 'player' || v === 'entity' || v === 'target' ? `(${who(v)} != null ? ${who(v)}.blockPosition() : ctx.pos)` : 'ctx.pos';
+};
 const scope = (b: BlockJson) => (b.fields?.SCOPE === 'player' ? 'ctx.player' : b.fields?.SCOPE === 'world' ? 'null' : 'ctx.entity');
 const varName = (f: any) => {
   const v = f?.VAR;
   const id = typeof v === 'object' && v ? v.id : v;
   return varNames[id] ?? (typeof v === 'object' && v?.name) ?? String(id ?? 'x');
 };
+/** Outils passés aux gabarits Java du catalogue */
+function helpers(b: BlockJson): JavaHelpers {
+  const inp = (name: string) => b.inputs?.[name]?.block ?? b.inputs?.[name]?.shadow;
+  return {
+    f: b.fields || {}, t: target(b), str: strP, n, int, dbl, flt, who, clean, scope: () => scope(b), inp, expr,
+    num: (name: string, def = '0.0') => (inp(name) ? expr(inp(name), def) : def), ATTR_IDS, txt: (name: string) => asText(inp(name)),
+  };
+}
 /** Sortie d'un bloc « arrêter » : dans une attente (lambda) on quitte la lambda, sinon le bloc étiqueté de l'événement */
 const stopStatement = () => (lambdaDepth > 0 ? 'if (true) return;' : 'if (true) break mcm;');
 
@@ -50,8 +158,18 @@ function cardCall(b: BlockJson): string | null {
   const card = cards.find((c) => 'card_call_' + c.reg === b.type);
   if (!card) return null;
   const args = card.params.map((p) => {
-    const v = b.inputs?.['P_' + p.name]?.block ?? b.inputs?.['P_' + p.name]?.shadow;
-    return v ? `${p.type === 'number' ? '(double) ' : ''}${expr(v)}` : p.type === 'number' ? '0.0' : 'false';
+    const key = 'P_' + p.name;
+    const v = b.inputs?.[key]?.block ?? b.inputs?.[key]?.shadow;
+    const field = b.fields?.[key];
+    const info = paramTypeInfo(p.type);
+    switch (p.type) {
+      case 'number': return v ? `(double) ${expr(v)}` : '0.0';
+      case 'boolean': return v ? expr(v) : 'false';
+      case 'text': return v ? `String.valueOf(${expr(v, '""')})` : '""';
+      case 'who': return field === undefined ? 'ctx.entity' : who(field);
+      case 'position': return posOf(field);
+      default: return field === undefined || field === 'none' || field === '*' ? info.fallback : markVar(field) ?? str(field);
+    }
   });
   return `ModCards.${cardMethod(card.reg)}(${['ctx', ...args].join(', ')})`;
 }
@@ -61,6 +179,8 @@ function expr(b: BlockJson | undefined, def = 'false'): string {
   const f = b.fields || {};
   const inp = (name: string) => b.inputs?.[name]?.block ?? b.inputs?.[name]?.shadow;
   const num = (name: string) => expr(inp(name), '0.0');
+  const fn = getFunction(b.type);
+  if (fn?.java && fn.shape === 'output') return resolveMarks(fn.java(helpers(b)));
   switch (b.type) {
     case 'logic_boolean': return f.BOOL === 'TRUE' ? 'true' : 'false';
     case 'logic_negate': return `!(${expr(inp('BOOL'))})`;
@@ -90,59 +210,37 @@ function expr(b: BlockJson | undefined, def = 'false'): string {
     case 'math_random_int': return `(double) ModActions.randInt((int) ${num('FROM')}, (int) ${num('TO')})`;
     case 'math_random_float': return 'ModActions.randDouble(0.0, 1.0)';
     case 'variables_get': return `ctx.getVar(${str(varName(f))})`;
-    case 'text': return str(f.TEXT);
-    case 'cond_chance': return `ModActions.chance(${dbl(f.PERCENT)})`;
-    case 'cond_sneaking': return `ModActions.isSneaking(${target(b)})`;
-    case 'cond_holding': return `ModActions.isHolding(${target(b)}, ${str(f.ITEM)})`;
-    case 'cond_on_ground': return `(${target(b)} != null && ${target(b)}.onGround())`;
-    case 'cond_in_water': return `(${target(b)} != null && ${target(b)}.isInWater())`;
-    case 'cond_is_player': return '(ctx.entity instanceof net.minecraft.world.entity.player.Player)';
-    case 'cond_entity_is': return `ModActions.isEntity(ctx.entity, ${str(f.ENTITY)})`;
-    case 'cond_target_is': return `ModActions.isEntity(${target(b)}, ${str(f.ENTITY)})`;
-    case 'cond_exists': return `(${target(b)} != null)`;
-    case 'cond_hostile': return `(${target(b)} instanceof net.minecraft.world.entity.monster.Enemy)`;
-    case 'cond_wearing': return `ModActions.isWearing(${target(b)}, ${str(f.SLOT || 'mainhand')}, ${str(f.ITEM)})`;
-    case 'cond_powered': return 'ctx.level.hasNeighborSignal(ctx.pos)';
-    case 'cond_block_at': return `ModActions.isBlock(ctx.level.getBlockState(ctx.pos.offset(${int(f.X)}, ${int(f.Y)}, ${int(f.Z)})), ${str(f.BLOCK)})`;
-    case 'cond_message': return `ctx.text.toLowerCase().contains(${str(String(f.TEXT || '').toLowerCase())})`;
-    case 'cond_entities_near': return `(ModActions.entitiesNear(ctx, ${str(f.ENTITY || '*')}, ${int(f.RADIUS)}).size() > 0)`;
-    case 'cond_day': return 'ctx.level.isDay()';
-    case 'cond_rain': return 'ctx.level.isRaining()';
-    case 'val_health': return `ModActions.health(${target(b)})`;
-    case 'val_max_health': return `ModActions.maxHealth(${target(b)})`;
-    case 'val_y': return `(${target(b)} != null ? ${target(b)}.getY() : ctx.pos.getY())`;
-    case 'cond_night': return '!ctx.level.isDay()';
-    case 'cond_on_fire': return `(${target(b)} != null && ${target(b)}.isOnFire())`;
-    case 'cond_in_lava': return `(${target(b)} != null && ${target(b)}.isInLava())`;
-    case 'cond_touching': return `ModActions.isTouching(${target(b)}, ${str(f.BLOCK)})`;
-    case 'cond_standing_on': return `ModActions.isStandingOn(${target(b)}, ${str(f.BLOCK)})`;
-    case 'cond_block_near': return `ModActions.isBlockNear(ctx, ${str(f.BLOCK)}, ${int(f.RADIUS)})`;
-    case 'cond_has_effect': return `ModActions.hasEffect(${target(b)}, ${str(f.EFFECT)})`;
-    case 'cond_in_rain': return `(${target(b)} != null && ctx.level.isRainingAt(${target(b)}.blockPosition()))`;
-    case 'cond_biome': return `ModActions.inBiome(ctx, ${str(f.BIOME)})`;
-    case 'cond_creative': return '(ctx.player != null && ctx.player.isCreative())';
-    case 'val_time': return '(double) (ctx.level.getDayTime() % 24000L)';
-    case 'val_day': return '(double) (ctx.level.getDayTime() / 24000L)';
-    case 'val_value': return 'ctx.value';
-    case 'val_random': return `ModActions.randDouble(${dbl(f.MIN)}, ${dbl(f.MAX, 1)})`;
-    case 'val_entities_near': return `(double) ModActions.entitiesNear(ctx, ${str(f.ENTITY || '*')}, ${int(f.RADIUS)}).size()`;
-    case 'val_coord': return `(${target(b)} != null ? ${target(b)}.get${String(f.AXIS || 'y').toUpperCase()}() : (double) ctx.pos.get${String(f.AXIS || 'y').toUpperCase()}())`;
-    case 'val_food': return `ModActions.food(${target(b)})`;
-    case 'val_xp': return `ModActions.xpLevel(${target(b)})`;
-    case 'val_armor': return `ModActions.armor(${target(b)})`;
-    case 'val_light': return '(double) ctx.level.getMaxLocalRawBrightness(ctx.entity != null ? ctx.entity.blockPosition() : ctx.pos)';
-    case 'val_count': return `(double) ModActions.countItem(${target(b)}, ${str(f.ITEM)})`;
-    case 'val_distance': return 'ModActions.distance(ctx)';
-    case 'val_players': return 'ModActions.players(ctx)';
-    case 'cond_has_item': return `(ModActions.countItem(${target(b)}, ${str(f.ITEM)}) >= ${int(f.COUNT)})`;
-    case 'cond_thunder': return 'ctx.level.isThundering()';
-    case 'cond_sprinting': return `(${target(b)} != null && ${target(b)}.isSprinting())`;
-    case 'cond_flying': return '(ctx.player != null && ctx.player.getAbilities().flying)';
-    case 'cond_baby': return `ModActions.isBaby(${target(b)})`;
-    case 'cond_sky': return `ctx.level.canSeeSky(${target(b)} != null ? ${target(b)}.blockPosition() : ctx.pos.above())`;
-    case 'cond_dimension': return `ModActions.inDimension(ctx, ${str(f.DIM)})`;
-    case 'val_mem': return `ModActions.memGet(ctx, ${scope(b)}, ${str(f.NAME)})`;
+    case 'text': return strP(f.TEXT);
+    case 'text_join': {
+      const parts: string[] = [];
+      for (let i = 0; b.inputs?.['ADD' + i] || i < Number((b as any).extraState?.itemCount ?? 0); i++) if (inp('ADD' + i)) parts.push(asText(inp('ADD' + i)));
+      return parts.length ? `(${parts.join(' + ')})` : '""';
+    }
+    case 'var_get_number': case 'var_get_text': case 'var_get_bool': {
+      const v = findVar(f.VAR);
+      if (!v) return b.type === 'var_get_number' ? '0.0' : b.type === 'var_get_text' ? '""' : 'false';
+      if (b.type === 'var_get_number' && v.type !== 'number') return '0.0';
+      if (b.type === 'var_get_bool' && v.type !== 'boolean') return 'false';
+      if (b.type === 'var_get_text' && v.type !== 'text') return v.type === 'entity' ? `ModVars.nameOf(${varGet(v, f.OF)})` : `String.valueOf(${varGet(v, f.OF)})`;
+      return varGet(v, f.OF);
+    }
+    case 'var_entity_exists': {
+      const v = findVar(f.VAR);
+      return v?.type === 'entity' ? `(${varGet(v, f.OF)} != null)` : 'false';
+    }
     case 'card_param': return f.PARAM && f.PARAM !== 'none' ? paramVar(f.PARAM) : '0.0';
+    case 'card_param_is': {
+      const p = scopeParams().find((x) => x.name === f.PARAM);
+      if (!p) return 'false';
+      const v = paramVar(p.name);
+      const want = String(f.VALUE ?? '').trim();
+      if (p.type === 'number') return `(${v} == ${dbl(want)})`;
+      if (p.type === 'boolean') return `(${v} == ${/^(oui|vrai|true|1|yes)$/i.test(want)})`;
+      if (p.type === 'who') return `ModActions.isEntity(${v}, ${str(want.includes(':') ? want : 'minecraft:' + want)})`;
+      if (p.type === 'position') return 'false';
+      if (['entity', 'item', 'block', 'effect'].includes(p.type)) return `${str(want.includes(':') ? want : 'minecraft:' + want)}.equals(${v})`;
+      return `${str(want)}.equalsIgnoreCase(String.valueOf(${v}))`;
+    }
     default: {
       const call = cardCall(b);
       if (call) return call;
@@ -163,67 +261,10 @@ function single(b: BlockJson, ind: string): string {
   const inp = (name: string) => b.inputs?.[name]?.block ?? b.inputs?.[name]?.shadow;
   const num = (name: string, def = '0.0') => (inp(name) ? expr(inp(name), def) : def);
   const L = (s: string) => `${ind}${s}\n`;
+  const fn = getFunction(b.type);
+  if (fn?.java && fn.shape !== 'output') return L(resolveMarks(fn.java(helpers(b))));
   switch (b.type) {
-    case 'act_message': return L(`ModActions.message(ctx, ${t}, ${str(f.TEXT)});`);
-    case 'act_broadcast': return L(`ModActions.broadcast(ctx, ${str(f.TEXT)});`);
-    case 'act_give': return L(`ModActions.give(ctx, ${t}, ${str(f.ITEM)}, ${int(f.COUNT)});`);
-    case 'act_xp': return L(`ModActions.command(ctx, ${t}, "xp add @s ${int(f.AMOUNT)} points");`);
-    case 'act_xp_levels': return L(`ModActions.command(ctx, ${t}, "xp add @s ${int(f.AMOUNT)} levels");`);
-    case 'act_effect': return L(`ModActions.effect(ctx, ${t}, ${str(f.EFFECT)}, ${int(f.SECONDS)}, ${Math.max(0, Math.round(n(f.LEVEL, 1)) - 1)});`);
-    case 'act_heal': return L(`ModActions.heal(ctx, ${t}, ${inp('AMOUNT') ? `(float) (${expr(inp('AMOUNT'), '0.0')})` : flt(f.AMOUNT ?? 4)});`);
-    case 'act_damage': return L(`ModActions.damage(ctx, ${t}, ${inp('AMOUNT') ? `(float) (${expr(inp('AMOUNT'), '0.0')})` : flt(f.AMOUNT ?? 2)});`);
-    case 'act_set_health': return L(`ModActions.setHealth(ctx, ${t}, (float) (${num('VALUE', '20.0')}));`);
-    case 'act_attribute': return L(`ModActions.command(ctx, ${t}, "attribute @s minecraft:${ATTR_IDS[f.ATTR] || 'generic.max_health'} base set " + ModActions.fmt(${num('VALUE', '1.0')}));`);
-    case 'act_fire': return L(`ModActions.ignite(ctx, ${t}, ${int(f.SECONDS)});`);
-    case 'act_teleport': return L(`ModActions.command(ctx, ${t}, "tp @s ~${n(f.X)} ~${n(f.Y)} ~${n(f.Z)}");`);
-    case 'act_tp_abs': return L(`ModActions.command(ctx, ${t}, "tp @s " + ModActions.fmt(${num('X')}) + " " + ModActions.fmt(${num('Y', '100.0')}) + " " + ModActions.fmt(${num('Z')}));`);
-    case 'act_tp_to': return L(`ModActions.teleportTo(ctx, ${who(f.A)}, ${who(f.B)});`);
-    case 'act_dimension': return L(`ModActions.command(ctx, ${t}, "execute in ${String(f.DIM).replace(/[^a-z0-9_:./-]/g, '')} run spreadplayers ~ ~ 0 1 false @s");`);
-    case 'act_equip': return L(`ModActions.equip(ctx, ${t}, ${str(f.ITEM)}, ${str(f.SLOT || 'mainhand')}, 1.0);`);
-    case 'act_enchant': return L(`ModActions.command(ctx, ${t}, "enchant @s ${clean(f.ENCH)} ${Math.max(1, Math.round(n(f.LEVEL, 1)))}");`);
-    case 'act_name': return L(`ModActions.name(ctx, ${t}, ${str(f.TEXT)});`);
-    case 'act_ride': return L(`ModActions.ride(ctx, ${who(f.A)}, ${who(f.B)});`);
-    case 'act_dismount': return L(`if (${t} != null) ${t}.stopRiding();`);
-    case 'act_set_target': return L(`ModActions.setTarget(ctx, ctx.entity, ${t});`);
-    case 'act_lightning': return L(`ModActions.command(ctx, ${t}, "summon minecraft:lightning_bolt ~ ~ ~");`);
-    case 'act_gamemode': return L(`ModActions.command(ctx, ${t}, "gamemode ${['survival', 'creative', 'adventure', 'spectator'].includes(f.MODE) ? f.MODE : 'survival'} @s");`);
-    case 'act_clear_inventory': return L(`ModActions.command(ctx, ${t}, "clear @s");`);
-    case 'act_velocity': return L(`ModActions.push(ctx, ${t}, ${dbl(f.X)}, ${dbl(f.Y)}, ${dbl(f.Z)});`);
-    case 'act_launch': return L(`ModActions.launch(ctx, ${t}, ${dbl(f.POWER)});`);
-    case 'act_freeze': return L(`ModActions.freeze(ctx, ${t});`);
-    case 'act_gravity': return L(`ModActions.gravity(ctx, ${t}, ${f.ON === 'on'});`);
-    case 'act_explode': return L(`ModActions.explode(ctx, ${flt(f.POWER)}, ${f.FIRE ? 'true' : 'false'});`);
-    case 'act_setblock': return L(`ModActions.setBlock(ctx, ${str(f.BLOCK)}, ${int(f.X)}, ${int(f.Y)}, ${int(f.Z)});`);
-    case 'act_fill': {
-      const c = (k: string) => Math.max(-32, Math.min(32, Math.round(n(f[k]))));
-      return L(`ModActions.command(ctx, null, "fill ~${c('X1')} ~${c('Y1')} ~${c('Z1')} ~${c('X2')} ~${c('Y2')} ~${c('Z2')} ${clean(f.BLOCK)}");`);
-    }
-    case 'act_break_block': return L(`ModActions.breakBlock(ctx, ${int(f.X)}, ${int(f.Y)}, ${int(f.Z)}, ${f.DROP === false || f.DROP === 'FALSE' ? 'false' : 'true'});`);
-    case 'act_summon': return L(`ModActions.command(ctx, null, "summon ${String(f.ENTITY).replace(/[^a-z0-9_:./-]/g, '')} ~ ~1 ~");`);
-    case 'act_summon_count': return L(`ModActions.summon(ctx, ${str(f.ENTITY)}, ${Math.max(1, Math.round(n(f.COUNT, 1)))}, ${dbl(f.X)}, ${dbl(f.Y, 1)}, ${dbl(f.Z)});`);
-    case 'act_weather': return L(`ModActions.command(ctx, null, "weather ${f.WEATHER}");`);
-    case 'act_time': return L(`ModActions.command(ctx, null, "time set ${f.TIME}");`);
-    case 'act_gamerule': return L(`ModActions.command(ctx, null, "gamerule ${String(f.RULE || 'keepInventory').replace(/[^a-zA-Z]/g, '')} ${f.VALUE === 'false' ? 'false' : 'true'}");`);
-    case 'act_sound': return L(`ModActions.command(ctx, null, "playsound ${String(f.SOUND).replace(/[^a-z0-9_:./-]/g, '')} master @a ~ ~ ~ ${n(f.VOLUME, 1)} ${n(f.PITCH, 1)}");`);
-    case 'act_particle': return L(`ModActions.command(ctx, ${t}, "particle ${String(f.PARTICLE).replace(/[^a-z0-9_:./-]/g, '')} ~ ~1 ~ 0.5 0.5 0.5 0.05 30");`);
-    case 'act_command': {
-      const as = f.AS === 'player' ? 'ctx.player' : f.AS === 'world' ? 'null' : f.AS === 'target' ? 'ctx.target' : 'ctx.entity';
-      return L(`ModActions.command(ctx, ${as}, ${str(String(f.CMD || '').replace(/^\//, ''))});`);
-    }
-    case 'act_log': return L(`ModActions.log(ctx, ${str(f.TEXT)});`);
-    case 'act_cancel': return L('ctx.cancel();');
     case 'ctl_stop': return L(stopStatement());
-    case 'act_open_menu': return L(`ModActions.openMenu(ctx, ${str(f.MENU)});`);
-    case 'act_take_item': return L(`ModActions.command(ctx, ${t}, "clear @s ${clean(f.ITEM)} ${int(f.COUNT)}");`);
-    case 'act_drop_item': return L(`ModActions.dropItem(ctx, ${t}, ${str(f.ITEM)}, ${int(f.COUNT)});`);
-    case 'act_loot_give': return f.LOOT && f.LOOT !== 'none' ? L(`ModActions.command(ctx, ${t}, "loot give @s loot ${clean(f.LOOT)}");`) : L('// (aucune table de butin choisie)');
-    case 'act_loot_drop': return f.LOOT && f.LOOT !== 'none' ? L(`ModActions.command(ctx, null, "loot spawn ~ ~1 ~ loot ${clean(f.LOOT)}");`) : L('// (aucune table de butin choisie)');
-    case 'act_title': return L(`ModActions.title(ctx, ${t}, ${str(f.MODE || 'title')}, ${str(f.TEXT)});`);
-    case 'act_feed': return L(`ModActions.feed(ctx, ${t}, ${int(f.AMOUNT)});`);
-    case 'act_kill': return L(`ModActions.command(ctx, ${t}, "kill @s");`);
-    case 'act_clear_effects': return L(`ModActions.command(ctx, ${t}, "effect clear @s");`);
-    case 'act_spawnpoint': return L(`ModActions.command(ctx, ${t}, "spawnpoint @s ~ ~ ~");`);
-    case 'act_place_structure': return f.STRUCT && f.STRUCT !== 'none' ? L(`ModActions.command(ctx, null, "place template ${clean(f.STRUCT)} ~ ~ ~");`) : L('// (aucune structure choisie)');
     case 'ctl_wait': {
       lambdaDepth++;
       const body = chain(inp('DO'), ind + '    ');
@@ -242,16 +283,55 @@ function single(b: BlockJson, ind: string): string {
       const k = loopCounter++;
       return `${ind}for (int w${k} = 0; w${k} < 1000 && (${expr(inp('COND'))}); w${k}++) {\n${chain(inp('DO'), ind + '    ')}${ind}}\n`;
     }
-    case 'act_effect_shape': return L(`ModEffects.burst(ctx, ${t}, ${str(f.PARTICLE)}, ${str(f.SHAPE)}, ${dbl(f.RADIUS)});`);
-    case 'act_glow': return L(`ModActions.glow(ctx, ${t}, ${f.ON !== 'off'});`);
-    case 'act_mem_set': return L(`ModActions.memSet(ctx, ${scope(b)}, ${str(f.NAME)}, ${inp('VALUE') ? expr(inp('VALUE'), '0.0') : '0.0'});`);
-    case 'act_mem_add': return L(`ModActions.memSet(ctx, ${scope(b)}, ${str(f.NAME)}, ModActions.memGet(ctx, ${scope(b)}, ${str(f.NAME)}) + ${inp('VALUE') ? expr(inp('VALUE'), '1.0') : '1.0'});`);
     case 'variables_set': return L(`ctx.setVar(${str(varName(f))}, ${num('VALUE')});`);
     case 'math_change': return L(`ctx.setVar(${str(varName(f))}, ctx.getVar(${str(varName(f))}) + ${num('DELTA', '1.0')});`);
     case 'card_return': {
-      if (lambdaDepth > 0 || currentCardKind === 'action' || currentCardKind === null) return L(lambdaDepth > 0 ? 'if (true) return;' : stopStatement());
+      const kind = currentKind();
+      // Minuterie : le tour renvoie false, ce qui arrête la minuterie
+      if (kind === 'timer' && lambdaDepth === 0) return L('if (true) return false;');
+      if (lambdaDepth > 0 || kind === 'action' || kind === 'event' || kind === null) return L(lambdaDepth > 0 ? 'if (true) return;' : stopStatement());
       const v = inp('VALUE');
-      return L(`if (true) return ${v ? (currentCardKind === 'value' ? `(double) ${expr(v, '0.0')}` : expr(v)) : currentCardKind === 'value' ? '0.0' : 'false'};`);
+      if (kind === 'text') return L(`if (true) return ${v ? `String.valueOf(${expr(v, '""')})` : '""'};`);
+      return L(`if (true) return ${v ? (kind === 'value' ? `(double) ${expr(v, '0.0')}` : expr(v)) : kind === 'value' ? '0.0' : 'false'};`);
+    }
+    case 'card_as': {
+      const p = scopeParams().find((x) => x.name === f.PARAM && x.type === 'who');
+      if (!p) return L('// (choisissez un paramètre « qui » de la carte)');
+      const k = loopCounter++;
+      return `${ind}if (${paramVar(p.name)} != null) {
+${loopWith('', `ctx.with(${paramVar(p.name)}, ctx.entity)`, inp('DO'), ind + '    ', k).replace(/^(\s*) \{/, '$1{')}${ind}}
+`;
+    }
+    case 'card_at': {
+      const p = scopeParams().find((x) => x.name === f.PARAM && x.type === 'position');
+      if (!p) return L('// (choisissez un paramètre « position » de la carte)');
+      const k = loopCounter++;
+      return loopWith('', `ctx.at(${paramVar(p.name)})`, inp('DO'), ind, k).replace(/^(\s*) \{/, '$1{');
+    }
+    case 'var_set': {
+      const v = findVar(f.VAR);
+      if (!v || v.type === 'entity') return L('// (choisissez une variable nombre, texte ou oui / non)');
+      const val = inp('VALUE');
+      const value = v.type === 'number' ? (val ? `(double) (${expr(val, '0.0')})` : '0.0') : v.type === 'boolean' ? (val ? expr(val) : 'false') : asText(val);
+      return L(varSet(v, f.OF, value));
+    }
+    case 'var_add': {
+      const v = findVar(f.VAR);
+      if (!v || v.type !== 'number') return L('// (choisissez une variable nombre)');
+      return L(varSet(v, f.OF, `${varGet(v, f.OF)} + ${num('VALUE', '1.0')}`));
+    }
+    case 'var_set_entity': {
+      const v = findVar(f.VAR);
+      if (!v || v.type !== 'entity') return L('// (choisissez une variable entité)');
+      return L(varSet(v, f.OF, f.WHO === 'none' ? '""' : `ModVars.uuid(${who(f.WHO)})`));
+    }
+    case 'var_as': {
+      const v = findVar(f.VAR);
+      if (!v || v.type !== 'entity') return L('// (choisissez une variable entité)');
+      const k = loopCounter++;
+      return `${ind}for (net.minecraft.world.entity.Entity e${k} : ModVars.list(${varGet(v, f.OF)})) {
+${loopWith('', `ctx.with(e${k}, ctx.entity)`, inp('DO'), ind + '    ', k).replace(/^(\s*) \{/, '$1{')}${ind}}
+`;
     }
     case 'controls_if': {
       let out = '';
@@ -299,6 +379,26 @@ export function compileWorkspace(ws: BlocklyJson | undefined, ind = '           
       const body = chain(b.inputs?.DO?.block, ind + '    ');
       return { type: b.type, fields: b.fields || {}, code: body ? `${ind}mcm: {\n${body}${ind}}\n` : '' };
     });
+}
+
+/** Code des blocs « 📣 quand <événement personnalisé> » d'un espace de travail (réactions à une carte « événement ») */
+export function compileCardHats(ws: BlocklyJson | undefined, reg: string, ind = '            '): string {
+  const tops = ws?.blocks?.blocks || [];
+  const card = cards.find((c) => c.reg === reg) ?? null;
+  const saved = varNames;
+  varNames = Object.fromEntries(((ws as any)?.variables || []).map((v: any) => [v.id, v.name]));
+  hatCard = card;
+  try {
+    return tops.filter((b) => b.type === 'card_on_' + reg).map((b) => {
+      const body = chain(b.inputs?.DO?.block, ind + '    ');
+      return body ? `${ind}mcm: {
+${body}${ind}}
+` : '';
+    }).join('');
+  } finally {
+    hatCard = null;
+    varNames = saved;
+  }
 }
 
 /** Regroupe le code des événements d'un même type (plusieurs blocs identiques sont cumulés). */

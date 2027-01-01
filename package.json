@@ -63,10 +63,12 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
+    "acorn": "8.19.2",
     "adm-zip": "^0.6.1",
     "blockly": "^13.5.1",
     "electron-updater": "^6.8.11",
     "lucide-react": "^1.89.0",
+    "monaco-editor": "0.58.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "zustand": "^5.1.0"

@@ -1,0 +1,868 @@
+{
+ "act_message": [
+  "mcm: {\n                ModActions.message(ctx, ctx.entity, \"Bonjour {player} !\");\n            }",
+  "mcm: {\n                ModActions.message(ctx, ctx.entity, \"/say \\\"hi\\\" {player}\");\n            }",
+  "mcm: {\n                ModActions.message(ctx, ctx.entity, \"\");\n            }",
+  "mcm: {\n                ModActions.message(ctx, ctx.player, \"Bonjour {player} !\");\n            }",
+  "mcm: {\n                ModActions.message(ctx, ctx.target, \"Bonjour {player} !\");\n            }"
+ ],
+ "act_broadcast": [
+  "mcm: {\n                ModActions.broadcast(ctx, \"Il se passe quelque chose…\");\n            }",
+  "mcm: {\n                ModActions.broadcast(ctx, \"/say \\\"hi\\\" {player}\");\n            }",
+  "mcm: {\n                ModActions.broadcast(ctx, \"\");\n            }"
+ ],
+ "act_give": [
+  "mcm: {\n                ModActions.give(ctx, ctx.entity, \"minecraft:stone\", 1);\n            }",
+  "mcm: {\n                ModActions.give(ctx, ctx.entity, \"minecraft:stone\", 3);\n            }",
+  "mcm: {\n                ModActions.give(ctx, ctx.entity, \"minecraft:stone\", -3);\n            }",
+  "mcm: {\n                ModActions.give(ctx, ctx.entity, \"minecraft:stone\", 0);\n            }",
+  "mcm: {\n                ModActions.give(ctx, ctx.entity, \"none\", 1);\n            }",
+  "mcm: {\n                ModActions.give(ctx, ctx.entity, \"$MOD:truc\", 1);\n            }",
+  "mcm: {\n                ModActions.give(ctx, ctx.entity, \"#minecraft:logs\", 1);\n            }",
+  "mcm: {\n                ModActions.give(ctx, ctx.entity, \"\", 1);\n            }",
+  "mcm: {\n                ModActions.give(ctx, ctx.player, \"minecraft:stone\", 1);\n            }",
+  "mcm: {\n                ModActions.give(ctx, ctx.target, \"minecraft:stone\", 1);\n            }"
+ ],
+ "act_xp": [
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"xp add @s 10 points\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"xp add @s 3 points\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"xp add @s -3 points\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"xp add @s 0 points\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.player, \"xp add @s 10 points\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.target, \"xp add @s 10 points\");\n            }"
+ ],
+ "act_effect": [
+  "mcm: {\n                ModActions.effect(ctx, ctx.entity, \"minecraft:stone\", 10, 0);\n            }",
+  "mcm: {\n                ModActions.effect(ctx, ctx.entity, \"none\", 10, 0);\n            }",
+  "mcm: {\n                ModActions.effect(ctx, ctx.entity, \"$MOD:truc\", 10, 0);\n            }",
+  "mcm: {\n                ModActions.effect(ctx, ctx.entity, \"#minecraft:logs\", 10, 0);\n            }",
+  "mcm: {\n                ModActions.effect(ctx, ctx.entity, \"\", 10, 0);\n            }",
+  "mcm: {\n                ModActions.effect(ctx, ctx.entity, \"minecraft:stone\", 10, 2);\n            }",
+  "mcm: {\n                ModActions.effect(ctx, ctx.entity, \"minecraft:stone\", 10, 0);\n            }",
+  "mcm: {\n                ModActions.effect(ctx, ctx.entity, \"minecraft:stone\", 10, 0);\n            }",
+  "mcm: {\n                ModActions.effect(ctx, ctx.entity, \"minecraft:stone\", 3, 0);\n            }",
+  "mcm: {\n                ModActions.effect(ctx, ctx.entity, \"minecraft:stone\", -3, 0);\n            }",
+  "mcm: {\n                ModActions.effect(ctx, ctx.entity, \"minecraft:stone\", 0, 0);\n            }",
+  "mcm: {\n                ModActions.effect(ctx, ctx.player, \"minecraft:stone\", 10, 0);\n            }",
+  "mcm: {\n                ModActions.effect(ctx, ctx.target, \"minecraft:stone\", 10, 0);\n            }"
+ ],
+ "act_heal": [
+  "mcm: {\n                ModActions.heal(ctx, ctx.entity, 4.0F);\n            }",
+  "mcm: {\n                ModActions.heal(ctx, ctx.entity, (float) (7.0));\n            }",
+  "mcm: {\n                ModActions.heal(ctx, ctx.player, 4.0F);\n            }",
+  "mcm: {\n                ModActions.heal(ctx, ctx.player, (float) (7.0));\n            }",
+  "mcm: {\n                ModActions.heal(ctx, ctx.target, 4.0F);\n            }",
+  "mcm: {\n                ModActions.heal(ctx, ctx.target, (float) (7.0));\n            }"
+ ],
+ "act_damage": [
+  "mcm: {\n                ModActions.damage(ctx, ctx.entity, 2.0F);\n            }",
+  "mcm: {\n                ModActions.damage(ctx, ctx.entity, (float) (7.0));\n            }",
+  "mcm: {\n                ModActions.damage(ctx, ctx.player, 2.0F);\n            }",
+  "mcm: {\n                ModActions.damage(ctx, ctx.player, (float) (7.0));\n            }",
+  "mcm: {\n                ModActions.damage(ctx, ctx.target, 2.0F);\n            }",
+  "mcm: {\n                ModActions.damage(ctx, ctx.target, (float) (7.0));\n            }"
+ ],
+ "act_fire": [
+  "mcm: {\n                ModActions.ignite(ctx, ctx.entity, 3);\n            }",
+  "mcm: {\n                ModActions.ignite(ctx, ctx.player, 3);\n            }",
+  "mcm: {\n                ModActions.ignite(ctx, ctx.target, 3);\n            }",
+  "mcm: {\n                ModActions.ignite(ctx, ctx.entity, 3);\n            }",
+  "mcm: {\n                ModActions.ignite(ctx, ctx.entity, -3);\n            }",
+  "mcm: {\n                ModActions.ignite(ctx, ctx.entity, 0);\n            }"
+ ],
+ "act_teleport": [
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"tp @s ~0 ~10 ~0\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.player, \"tp @s ~0 ~10 ~0\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.target, \"tp @s ~0 ~10 ~0\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"tp @s ~2.5 ~10 ~0\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"tp @s ~-3 ~10 ~0\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"tp @s ~0 ~10 ~0\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"tp @s ~0 ~2.5 ~0\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"tp @s ~0 ~-3 ~0\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"tp @s ~0 ~0 ~0\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"tp @s ~0 ~10 ~2.5\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"tp @s ~0 ~10 ~-3\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"tp @s ~0 ~10 ~0\");\n            }"
+ ],
+ "act_dimension": [
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"execute in minecraft:stone run spreadplayers ~ ~ 0 1 false @s\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.player, \"execute in minecraft:stone run spreadplayers ~ ~ 0 1 false @s\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.target, \"execute in minecraft:stone run spreadplayers ~ ~ 0 1 false @s\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"execute in none run spreadplayers ~ ~ 0 1 false @s\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"execute in :truc run spreadplayers ~ ~ 0 1 false @s\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"execute in minecraft:logs run spreadplayers ~ ~ 0 1 false @s\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"execute in undefined run spreadplayers ~ ~ 0 1 false @s\");\n            }"
+ ],
+ "act_velocity": [
+  "mcm: {\n                ModActions.push(ctx, ctx.entity, 0.0, 1.0, 0.0);\n            }",
+  "mcm: {\n                ModActions.push(ctx, ctx.player, 0.0, 1.0, 0.0);\n            }",
+  "mcm: {\n                ModActions.push(ctx, ctx.target, 0.0, 1.0, 0.0);\n            }",
+  "mcm: {\n                ModActions.push(ctx, ctx.entity, 2.5, 1.0, 0.0);\n            }",
+  "mcm: {\n                ModActions.push(ctx, ctx.entity, -3.0, 1.0, 0.0);\n            }",
+  "mcm: {\n                ModActions.push(ctx, ctx.entity, 0.0, 1.0, 0.0);\n            }",
+  "mcm: {\n                ModActions.push(ctx, ctx.entity, 0.0, 2.5, 0.0);\n            }",
+  "mcm: {\n                ModActions.push(ctx, ctx.entity, 0.0, -3.0, 0.0);\n            }",
+  "mcm: {\n                ModActions.push(ctx, ctx.entity, 0.0, 0.0, 0.0);\n            }",
+  "mcm: {\n                ModActions.push(ctx, ctx.entity, 0.0, 1.0, 2.5);\n            }",
+  "mcm: {\n                ModActions.push(ctx, ctx.entity, 0.0, 1.0, -3.0);\n            }",
+  "mcm: {\n                ModActions.push(ctx, ctx.entity, 0.0, 1.0, 0.0);\n            }"
+ ],
+ "act_launch": [
+  "mcm: {\n                ModActions.launch(ctx, ctx.entity, 1.5);\n            }",
+  "mcm: {\n                ModActions.launch(ctx, ctx.player, 1.5);\n            }",
+  "mcm: {\n                ModActions.launch(ctx, ctx.target, 1.5);\n            }",
+  "mcm: {\n                ModActions.launch(ctx, ctx.entity, 2.5);\n            }",
+  "mcm: {\n                ModActions.launch(ctx, ctx.entity, -3.0);\n            }",
+  "mcm: {\n                ModActions.launch(ctx, ctx.entity, 0.0);\n            }"
+ ],
+ "act_freeze": [
+  "mcm: {\n                ModActions.freeze(ctx, ctx.entity);\n            }",
+  "mcm: {\n                ModActions.freeze(ctx, ctx.player);\n            }",
+  "mcm: {\n                ModActions.freeze(ctx, ctx.target);\n            }"
+ ],
+ "act_gravity": [
+  "mcm: {\n                ModActions.gravity(ctx, ctx.entity, false);\n            }",
+  "mcm: {\n                ModActions.gravity(ctx, ctx.player, false);\n            }",
+  "mcm: {\n                ModActions.gravity(ctx, ctx.target, false);\n            }",
+  "mcm: {\n                ModActions.gravity(ctx, ctx.entity, true);\n            }"
+ ],
+ "act_explode": [
+  "mcm: {\n                ModActions.explode(ctx, 3.0F, false);\n            }",
+  "mcm: {\n                ModActions.explode(ctx, 2.5F, false);\n            }",
+  "mcm: {\n                ModActions.explode(ctx, -3.0F, false);\n            }",
+  "mcm: {\n                ModActions.explode(ctx, 0.0F, false);\n            }",
+  "mcm: {\n                ModActions.explode(ctx, 3.0F, true);\n            }",
+  "mcm: {\n                ModActions.explode(ctx, 3.0F, false);\n            }",
+  "mcm: {\n                ModActions.explode(ctx, 3.0F, true);\n            }"
+ ],
+ "act_setblock": [
+  "mcm: {\n                ModActions.setBlock(ctx, \"minecraft:stone\", 0, 1, 0);\n            }",
+  "mcm: {\n                ModActions.setBlock(ctx, \"none\", 0, 1, 0);\n            }",
+  "mcm: {\n                ModActions.setBlock(ctx, \"$MOD:truc\", 0, 1, 0);\n            }",
+  "mcm: {\n                ModActions.setBlock(ctx, \"#minecraft:logs\", 0, 1, 0);\n            }",
+  "mcm: {\n                ModActions.setBlock(ctx, \"\", 0, 1, 0);\n            }",
+  "mcm: {\n                ModActions.setBlock(ctx, \"minecraft:stone\", 3, 1, 0);\n            }",
+  "mcm: {\n                ModActions.setBlock(ctx, \"minecraft:stone\", -3, 1, 0);\n            }",
+  "mcm: {\n                ModActions.setBlock(ctx, \"minecraft:stone\", 0, 1, 0);\n            }",
+  "mcm: {\n                ModActions.setBlock(ctx, \"minecraft:stone\", 0, 3, 0);\n            }",
+  "mcm: {\n                ModActions.setBlock(ctx, \"minecraft:stone\", 0, -3, 0);\n            }",
+  "mcm: {\n                ModActions.setBlock(ctx, \"minecraft:stone\", 0, 0, 0);\n            }",
+  "mcm: {\n                ModActions.setBlock(ctx, \"minecraft:stone\", 0, 1, 3);\n            }",
+  "mcm: {\n                ModActions.setBlock(ctx, \"minecraft:stone\", 0, 1, -3);\n            }",
+  "mcm: {\n                ModActions.setBlock(ctx, \"minecraft:stone\", 0, 1, 0);\n            }"
+ ],
+ "act_summon": [
+  "mcm: {\n                ModActions.command(ctx, null, \"summon minecraft:stone ~ ~1 ~\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"summon none ~ ~1 ~\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"summon :truc ~ ~1 ~\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"summon minecraft:logs ~ ~1 ~\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"summon undefined ~ ~1 ~\");\n            }"
+ ],
+ "act_weather": [
+  "mcm: {\n                ModActions.command(ctx, null, \"weather clear\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"weather rain\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"weather thunder\");\n            }"
+ ],
+ "act_time": [
+  "mcm: {\n                ModActions.command(ctx, null, \"time set day\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"time set noon\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"time set night\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"time set midnight\");\n            }"
+ ],
+ "act_sound": [
+  "mcm: {\n                ModActions.command(ctx, null, \"playsound minecraft:stone master @a ~ ~ ~ 1 1\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"playsound none master @a ~ ~ ~ 1 1\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"playsound :truc master @a ~ ~ ~ 1 1\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"playsound minecraft:logs master @a ~ ~ ~ 1 1\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"playsound undefined master @a ~ ~ ~ 1 1\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"playsound minecraft:stone master @a ~ ~ ~ 2.5 1\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"playsound minecraft:stone master @a ~ ~ ~ -3 1\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"playsound minecraft:stone master @a ~ ~ ~ 0 1\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"playsound minecraft:stone master @a ~ ~ ~ 1 2.5\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"playsound minecraft:stone master @a ~ ~ ~ 1 -3\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"playsound minecraft:stone master @a ~ ~ ~ 1 0\");\n            }"
+ ],
+ "act_particle": [
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"particle minecraft:stone ~ ~1 ~ 0.5 0.5 0.5 0.05 30\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"particle none ~ ~1 ~ 0.5 0.5 0.5 0.05 30\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"particle :truc ~ ~1 ~ 0.5 0.5 0.5 0.05 30\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"particle minecraft:logs ~ ~1 ~ 0.5 0.5 0.5 0.05 30\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"particle undefined ~ ~1 ~ 0.5 0.5 0.5 0.05 30\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.player, \"particle minecraft:stone ~ ~1 ~ 0.5 0.5 0.5 0.05 30\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.target, \"particle minecraft:stone ~ ~1 ~ 0.5 0.5 0.5 0.05 30\");\n            }"
+ ],
+ "act_command": [
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"say Bonjour\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"say \\\"hi\\\" {player}\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.player, \"say Bonjour\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"say Bonjour\");\n            }"
+ ],
+ "act_take_item": [
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"clear @s minecraft:stone 1\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"clear @s minecraft:stone 3\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"clear @s minecraft:stone -3\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"clear @s minecraft:stone 0\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"clear @s none 1\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"clear @s testmod:truc 1\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"clear @s #minecraft:logs 1\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"clear @s  1\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.player, \"clear @s minecraft:stone 1\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.target, \"clear @s minecraft:stone 1\");\n            }"
+ ],
+ "act_drop_item": [
+  "mcm: {\n                ModActions.dropItem(ctx, ctx.entity, \"minecraft:stone\", 1);\n            }",
+  "mcm: {\n                ModActions.dropItem(ctx, ctx.entity, \"minecraft:stone\", 3);\n            }",
+  "mcm: {\n                ModActions.dropItem(ctx, ctx.entity, \"minecraft:stone\", -3);\n            }",
+  "mcm: {\n                ModActions.dropItem(ctx, ctx.entity, \"minecraft:stone\", 0);\n            }",
+  "mcm: {\n                ModActions.dropItem(ctx, ctx.entity, \"none\", 1);\n            }",
+  "mcm: {\n                ModActions.dropItem(ctx, ctx.entity, \"$MOD:truc\", 1);\n            }",
+  "mcm: {\n                ModActions.dropItem(ctx, ctx.entity, \"#minecraft:logs\", 1);\n            }",
+  "mcm: {\n                ModActions.dropItem(ctx, ctx.entity, \"\", 1);\n            }",
+  "mcm: {\n                ModActions.dropItem(ctx, ctx.player, \"minecraft:stone\", 1);\n            }",
+  "mcm: {\n                ModActions.dropItem(ctx, ctx.target, \"minecraft:stone\", 1);\n            }"
+ ],
+ "act_loot_give": [
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"loot give @s loot minecraft:stone\");\n            }",
+  "mcm: {\n                // (aucune table de butin choisie)\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"loot give @s loot testmod:truc\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"loot give @s loot #minecraft:logs\");\n            }",
+  "mcm: {\n                // (aucune table de butin choisie)\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.player, \"loot give @s loot minecraft:stone\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.target, \"loot give @s loot minecraft:stone\");\n            }"
+ ],
+ "act_loot_drop": [
+  "mcm: {\n                ModActions.command(ctx, null, \"loot spawn ~ ~1 ~ loot minecraft:stone\");\n            }",
+  "mcm: {\n                // (aucune table de butin choisie)\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"loot spawn ~ ~1 ~ loot testmod:truc\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"loot spawn ~ ~1 ~ loot #minecraft:logs\");\n            }",
+  "mcm: {\n                // (aucune table de butin choisie)\n            }"
+ ],
+ "act_title": [
+  "mcm: {\n                ModActions.title(ctx, ctx.entity, \"title\", \"Victoire !\");\n            }",
+  "mcm: {\n                ModActions.title(ctx, ctx.entity, \"title\", \"/say \\\"hi\\\" {player}\");\n            }",
+  "mcm: {\n                ModActions.title(ctx, ctx.entity, \"title\", \"\");\n            }",
+  "mcm: {\n                ModActions.title(ctx, ctx.entity, \"subtitle\", \"Victoire !\");\n            }",
+  "mcm: {\n                ModActions.title(ctx, ctx.entity, \"actionbar\", \"Victoire !\");\n            }",
+  "mcm: {\n                ModActions.title(ctx, ctx.player, \"title\", \"Victoire !\");\n            }",
+  "mcm: {\n                ModActions.title(ctx, ctx.target, \"title\", \"Victoire !\");\n            }"
+ ],
+ "act_feed": [
+  "mcm: {\n                ModActions.feed(ctx, ctx.entity, 4);\n            }",
+  "mcm: {\n                ModActions.feed(ctx, ctx.player, 4);\n            }",
+  "mcm: {\n                ModActions.feed(ctx, ctx.target, 4);\n            }",
+  "mcm: {\n                ModActions.feed(ctx, ctx.entity, 3);\n            }",
+  "mcm: {\n                ModActions.feed(ctx, ctx.entity, -3);\n            }",
+  "mcm: {\n                ModActions.feed(ctx, ctx.entity, 0);\n            }"
+ ],
+ "act_kill": [
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"kill @s\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.player, \"kill @s\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.target, \"kill @s\");\n            }"
+ ],
+ "act_clear_effects": [
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"effect clear @s\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.player, \"effect clear @s\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.target, \"effect clear @s\");\n            }"
+ ],
+ "act_spawnpoint": [
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"spawnpoint @s ~ ~ ~\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.player, \"spawnpoint @s ~ ~ ~\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.target, \"spawnpoint @s ~ ~ ~\");\n            }"
+ ],
+ "act_place_structure": [
+  "mcm: {\n                ModActions.command(ctx, null, \"place template minecraft:stone ~ ~ ~\");\n            }",
+  "mcm: {\n                // (aucune structure choisie)\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"place template testmod:truc ~ ~ ~\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"place template #minecraft:logs ~ ~ ~\");\n            }",
+  "mcm: {\n                // (aucune structure choisie)\n            }"
+ ],
+ "act_effect_shape": [
+  "mcm: {\n                ModEffects.burst(ctx, ctx.entity, \"minecraft:stone\", \"ring\", 1.0);\n            }",
+  "mcm: {\n                ModEffects.burst(ctx, ctx.entity, \"minecraft:stone\", \"spiral\", 1.0);\n            }",
+  "mcm: {\n                ModEffects.burst(ctx, ctx.entity, \"minecraft:stone\", \"aura\", 1.0);\n            }",
+  "mcm: {\n                ModEffects.burst(ctx, ctx.entity, \"minecraft:stone\", \"column\", 1.0);\n            }",
+  "mcm: {\n                ModEffects.burst(ctx, ctx.entity, \"minecraft:stone\", \"burst\", 1.0);\n            }",
+  "mcm: {\n                ModEffects.burst(ctx, ctx.entity, \"none\", \"ring\", 1.0);\n            }",
+  "mcm: {\n                ModEffects.burst(ctx, ctx.entity, \"$MOD:truc\", \"ring\", 1.0);\n            }",
+  "mcm: {\n                ModEffects.burst(ctx, ctx.entity, \"#minecraft:logs\", \"ring\", 1.0);\n            }",
+  "mcm: {\n                ModEffects.burst(ctx, ctx.entity, \"\", \"ring\", 1.0);\n            }",
+  "mcm: {\n                ModEffects.burst(ctx, ctx.player, \"minecraft:stone\", \"ring\", 1.0);\n            }",
+  "mcm: {\n                ModEffects.burst(ctx, ctx.target, \"minecraft:stone\", \"ring\", 1.0);\n            }",
+  "mcm: {\n                ModEffects.burst(ctx, ctx.entity, \"minecraft:stone\", \"ring\", 2.5);\n            }",
+  "mcm: {\n                ModEffects.burst(ctx, ctx.entity, \"minecraft:stone\", \"ring\", -3.0);\n            }",
+  "mcm: {\n                ModEffects.burst(ctx, ctx.entity, \"minecraft:stone\", \"ring\", 0.0);\n            }"
+ ],
+ "act_glow": [
+  "mcm: {\n                ModActions.glow(ctx, ctx.entity, true);\n            }",
+  "mcm: {\n                ModActions.glow(ctx, ctx.player, true);\n            }",
+  "mcm: {\n                ModActions.glow(ctx, ctx.target, true);\n            }",
+  "mcm: {\n                ModActions.glow(ctx, ctx.entity, false);\n            }"
+ ],
+ "act_mem_set": [
+  "mcm: {\n                ModActions.memSet(ctx, ctx.entity, \"compteur\", 0.0);\n            }",
+  "mcm: {\n                ModActions.memSet(ctx, ctx.entity, \"compteur\", 7.0);\n            }",
+  "mcm: {\n                ModActions.memSet(ctx, ctx.entity, \"/say \\\"hi\\\" {player}\", 0.0);\n            }",
+  "mcm: {\n                ModActions.memSet(ctx, ctx.entity, \"/say \\\"hi\\\" {player}\", 7.0);\n            }",
+  "mcm: {\n                ModActions.memSet(ctx, ctx.entity, \"\", 0.0);\n            }",
+  "mcm: {\n                ModActions.memSet(ctx, ctx.entity, \"\", 7.0);\n            }",
+  "mcm: {\n                ModActions.memSet(ctx, ctx.player, \"compteur\", 0.0);\n            }",
+  "mcm: {\n                ModActions.memSet(ctx, ctx.player, \"compteur\", 7.0);\n            }",
+  "mcm: {\n                ModActions.memSet(ctx, null, \"compteur\", 0.0);\n            }",
+  "mcm: {\n                ModActions.memSet(ctx, null, \"compteur\", 7.0);\n            }"
+ ],
+ "act_mem_add": [
+  "mcm: {\n                ModActions.memSet(ctx, ctx.entity, \"compteur\", ModActions.memGet(ctx, ctx.entity, \"compteur\") + 1.0);\n            }",
+  "mcm: {\n                ModActions.memSet(ctx, ctx.entity, \"compteur\", ModActions.memGet(ctx, ctx.entity, \"compteur\") + 7.0);\n            }",
+  "mcm: {\n                ModActions.memSet(ctx, ctx.entity, \"/say \\\"hi\\\" {player}\", ModActions.memGet(ctx, ctx.entity, \"/say \\\"hi\\\" {player}\") + 1.0);\n            }",
+  "mcm: {\n                ModActions.memSet(ctx, ctx.entity, \"/say \\\"hi\\\" {player}\", ModActions.memGet(ctx, ctx.entity, \"/say \\\"hi\\\" {player}\") + 7.0);\n            }",
+  "mcm: {\n                ModActions.memSet(ctx, ctx.entity, \"\", ModActions.memGet(ctx, ctx.entity, \"\") + 1.0);\n            }",
+  "mcm: {\n                ModActions.memSet(ctx, ctx.entity, \"\", ModActions.memGet(ctx, ctx.entity, \"\") + 7.0);\n            }",
+  "mcm: {\n                ModActions.memSet(ctx, ctx.player, \"compteur\", ModActions.memGet(ctx, ctx.player, \"compteur\") + 1.0);\n            }",
+  "mcm: {\n                ModActions.memSet(ctx, ctx.player, \"compteur\", ModActions.memGet(ctx, ctx.player, \"compteur\") + 7.0);\n            }",
+  "mcm: {\n                ModActions.memSet(ctx, null, \"compteur\", ModActions.memGet(ctx, null, \"compteur\") + 1.0);\n            }",
+  "mcm: {\n                ModActions.memSet(ctx, null, \"compteur\", ModActions.memGet(ctx, null, \"compteur\") + 7.0);\n            }"
+ ],
+ "act_cancel": [
+  "mcm: {\n                ctx.cancel();\n            }"
+ ],
+ "act_summon_count": [
+  "mcm: {\n                ModActions.summon(ctx, \"minecraft:stone\", 1, 0.0, 1.0, 0.0);\n            }",
+  "mcm: {\n                ModActions.summon(ctx, \"minecraft:stone\", 3, 0.0, 1.0, 0.0);\n            }",
+  "mcm: {\n                ModActions.summon(ctx, \"minecraft:stone\", 1, 0.0, 1.0, 0.0);\n            }",
+  "mcm: {\n                ModActions.summon(ctx, \"minecraft:stone\", 1, 0.0, 1.0, 0.0);\n            }",
+  "mcm: {\n                ModActions.summon(ctx, \"none\", 1, 0.0, 1.0, 0.0);\n            }",
+  "mcm: {\n                ModActions.summon(ctx, \"$MOD:truc\", 1, 0.0, 1.0, 0.0);\n            }",
+  "mcm: {\n                ModActions.summon(ctx, \"#minecraft:logs\", 1, 0.0, 1.0, 0.0);\n            }",
+  "mcm: {\n                ModActions.summon(ctx, \"\", 1, 0.0, 1.0, 0.0);\n            }",
+  "mcm: {\n                ModActions.summon(ctx, \"minecraft:stone\", 1, 2.5, 1.0, 0.0);\n            }",
+  "mcm: {\n                ModActions.summon(ctx, \"minecraft:stone\", 1, -3.0, 1.0, 0.0);\n            }",
+  "mcm: {\n                ModActions.summon(ctx, \"minecraft:stone\", 1, 0.0, 1.0, 0.0);\n            }",
+  "mcm: {\n                ModActions.summon(ctx, \"minecraft:stone\", 1, 0.0, 2.5, 0.0);\n            }",
+  "mcm: {\n                ModActions.summon(ctx, \"minecraft:stone\", 1, 0.0, -3.0, 0.0);\n            }",
+  "mcm: {\n                ModActions.summon(ctx, \"minecraft:stone\", 1, 0.0, 0.0, 0.0);\n            }",
+  "mcm: {\n                ModActions.summon(ctx, \"minecraft:stone\", 1, 0.0, 1.0, 2.5);\n            }",
+  "mcm: {\n                ModActions.summon(ctx, \"minecraft:stone\", 1, 0.0, 1.0, -3.0);\n            }",
+  "mcm: {\n                ModActions.summon(ctx, \"minecraft:stone\", 1, 0.0, 1.0, 0.0);\n            }"
+ ],
+ "act_equip": [
+  "mcm: {\n                ModActions.equip(ctx, ctx.entity, \"minecraft:stone\", \"mainhand\", 1.0);\n            }",
+  "mcm: {\n                ModActions.equip(ctx, ctx.player, \"minecraft:stone\", \"mainhand\", 1.0);\n            }",
+  "mcm: {\n                ModActions.equip(ctx, ctx.target, \"minecraft:stone\", \"mainhand\", 1.0);\n            }",
+  "mcm: {\n                ModActions.equip(ctx, ctx.entity, \"none\", \"mainhand\", 1.0);\n            }",
+  "mcm: {\n                ModActions.equip(ctx, ctx.entity, \"$MOD:truc\", \"mainhand\", 1.0);\n            }",
+  "mcm: {\n                ModActions.equip(ctx, ctx.entity, \"#minecraft:logs\", \"mainhand\", 1.0);\n            }",
+  "mcm: {\n                ModActions.equip(ctx, ctx.entity, \"\", \"mainhand\", 1.0);\n            }",
+  "mcm: {\n                ModActions.equip(ctx, ctx.entity, \"minecraft:stone\", \"offhand\", 1.0);\n            }",
+  "mcm: {\n                ModActions.equip(ctx, ctx.entity, \"minecraft:stone\", \"head\", 1.0);\n            }",
+  "mcm: {\n                ModActions.equip(ctx, ctx.entity, \"minecraft:stone\", \"chest\", 1.0);\n            }",
+  "mcm: {\n                ModActions.equip(ctx, ctx.entity, \"minecraft:stone\", \"legs\", 1.0);\n            }",
+  "mcm: {\n                ModActions.equip(ctx, ctx.entity, \"minecraft:stone\", \"feet\", 1.0);\n            }"
+ ],
+ "act_enchant": [
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"enchant @s minecraft:stone 1\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.player, \"enchant @s minecraft:stone 1\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.target, \"enchant @s minecraft:stone 1\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"enchant @s none 1\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"enchant @s testmod:truc 1\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"enchant @s #minecraft:logs 1\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"enchant @s  1\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"enchant @s minecraft:stone 3\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"enchant @s minecraft:stone 1\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"enchant @s minecraft:stone 1\");\n            }"
+ ],
+ "act_name": [
+  "mcm: {\n                ModActions.name(ctx, ctx.entity, \"Gardien\");\n            }",
+  "mcm: {\n                ModActions.name(ctx, ctx.player, \"Gardien\");\n            }",
+  "mcm: {\n                ModActions.name(ctx, ctx.target, \"Gardien\");\n            }",
+  "mcm: {\n                ModActions.name(ctx, ctx.entity, \"/say \\\"hi\\\" {player}\");\n            }",
+  "mcm: {\n                ModActions.name(ctx, ctx.entity, \"\");\n            }"
+ ],
+ "act_ride": [
+  "mcm: {\n                ModActions.ride(ctx, ctx.entity, ctx.entity);\n            }",
+  "mcm: {\n                ModActions.ride(ctx, ctx.player, ctx.entity);\n            }",
+  "mcm: {\n                ModActions.ride(ctx, ctx.target, ctx.entity);\n            }",
+  "mcm: {\n                ModActions.ride(ctx, ctx.entity, ctx.player);\n            }",
+  "mcm: {\n                ModActions.ride(ctx, ctx.entity, ctx.target);\n            }"
+ ],
+ "act_dismount": [
+  "mcm: {\n                if (ctx.entity != null) ctx.entity.stopRiding();\n            }",
+  "mcm: {\n                if (ctx.player != null) ctx.player.stopRiding();\n            }",
+  "mcm: {\n                if (ctx.target != null) ctx.target.stopRiding();\n            }"
+ ],
+ "act_set_health": [
+  "mcm: {\n                ModActions.setHealth(ctx, ctx.entity, (float) (20.0));\n            }",
+  "mcm: {\n                ModActions.setHealth(ctx, ctx.entity, (float) (7.0));\n            }",
+  "mcm: {\n                ModActions.setHealth(ctx, ctx.player, (float) (20.0));\n            }",
+  "mcm: {\n                ModActions.setHealth(ctx, ctx.player, (float) (7.0));\n            }",
+  "mcm: {\n                ModActions.setHealth(ctx, ctx.target, (float) (20.0));\n            }",
+  "mcm: {\n                ModActions.setHealth(ctx, ctx.target, (float) (7.0));\n            }"
+ ],
+ "act_attribute": [
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"attribute @s minecraft:generic.max_health base set \" + ModActions.fmt(1.0));\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"attribute @s minecraft:generic.max_health base set \" + ModActions.fmt(7.0));\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"attribute @s minecraft:generic.movement_speed base set \" + ModActions.fmt(1.0));\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"attribute @s minecraft:generic.movement_speed base set \" + ModActions.fmt(7.0));\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"attribute @s minecraft:generic.attack_damage base set \" + ModActions.fmt(1.0));\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"attribute @s minecraft:generic.attack_damage base set \" + ModActions.fmt(7.0));\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"attribute @s minecraft:generic.armor base set \" + ModActions.fmt(1.0));\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"attribute @s minecraft:generic.armor base set \" + ModActions.fmt(7.0));\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"attribute @s minecraft:generic.knockback_resistance base set \" + ModActions.fmt(1.0));\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"attribute @s minecraft:generic.knockback_resistance base set \" + ModActions.fmt(7.0));\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"attribute @s minecraft:generic.scale base set \" + ModActions.fmt(1.0));\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"attribute @s minecraft:generic.scale base set \" + ModActions.fmt(7.0));\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"attribute @s minecraft:generic.jump_strength base set \" + ModActions.fmt(1.0));\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"attribute @s minecraft:generic.jump_strength base set \" + ModActions.fmt(7.0));\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"attribute @s minecraft:generic.gravity base set \" + ModActions.fmt(1.0));\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"attribute @s minecraft:generic.gravity base set \" + ModActions.fmt(7.0));\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"attribute @s minecraft:generic.step_height base set \" + ModActions.fmt(1.0));\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"attribute @s minecraft:generic.step_height base set \" + ModActions.fmt(7.0));\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"attribute @s minecraft:generic.attack_speed base set \" + ModActions.fmt(1.0));\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"attribute @s minecraft:generic.attack_speed base set \" + ModActions.fmt(7.0));\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"attribute @s minecraft:generic.luck base set \" + ModActions.fmt(1.0));\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"attribute @s minecraft:generic.luck base set \" + ModActions.fmt(7.0));\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.player, \"attribute @s minecraft:generic.max_health base set \" + ModActions.fmt(1.0));\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.player, \"attribute @s minecraft:generic.max_health base set \" + ModActions.fmt(7.0));\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.target, \"attribute @s minecraft:generic.max_health base set \" + ModActions.fmt(1.0));\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.target, \"attribute @s minecraft:generic.max_health base set \" + ModActions.fmt(7.0));\n            }"
+ ],
+ "act_set_target": [
+  "mcm: {\n                ModActions.setTarget(ctx, ctx.entity, ctx.entity);\n            }",
+  "mcm: {\n                ModActions.setTarget(ctx, ctx.entity, ctx.player);\n            }",
+  "mcm: {\n                ModActions.setTarget(ctx, ctx.entity, ctx.target);\n            }"
+ ],
+ "act_tp_to": [
+  "mcm: {\n                ModActions.teleportTo(ctx, ctx.entity, ctx.entity);\n            }",
+  "mcm: {\n                ModActions.teleportTo(ctx, ctx.player, ctx.entity);\n            }",
+  "mcm: {\n                ModActions.teleportTo(ctx, ctx.target, ctx.entity);\n            }",
+  "mcm: {\n                ModActions.teleportTo(ctx, ctx.entity, ctx.player);\n            }",
+  "mcm: {\n                ModActions.teleportTo(ctx, ctx.entity, ctx.target);\n            }"
+ ],
+ "act_tp_abs": [
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"tp @s \" + ModActions.fmt(0.0) + \" \" + ModActions.fmt(100.0) + \" \" + ModActions.fmt(0.0));\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"tp @s \" + ModActions.fmt(7.0) + \" \" + ModActions.fmt(7.0) + \" \" + ModActions.fmt(7.0));\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.player, \"tp @s \" + ModActions.fmt(0.0) + \" \" + ModActions.fmt(100.0) + \" \" + ModActions.fmt(0.0));\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.player, \"tp @s \" + ModActions.fmt(7.0) + \" \" + ModActions.fmt(7.0) + \" \" + ModActions.fmt(7.0));\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.target, \"tp @s \" + ModActions.fmt(0.0) + \" \" + ModActions.fmt(100.0) + \" \" + ModActions.fmt(0.0));\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.target, \"tp @s \" + ModActions.fmt(7.0) + \" \" + ModActions.fmt(7.0) + \" \" + ModActions.fmt(7.0));\n            }"
+ ],
+ "act_lightning": [
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"summon minecraft:lightning_bolt ~ ~ ~\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.player, \"summon minecraft:lightning_bolt ~ ~ ~\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.target, \"summon minecraft:lightning_bolt ~ ~ ~\");\n            }"
+ ],
+ "act_gamemode": [
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"gamemode survival @s\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.player, \"gamemode survival @s\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.target, \"gamemode survival @s\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"gamemode creative @s\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"gamemode adventure @s\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"gamemode spectator @s\");\n            }"
+ ],
+ "act_xp_levels": [
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"xp add @s 1 levels\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"xp add @s 3 levels\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"xp add @s -3 levels\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"xp add @s 0 levels\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.player, \"xp add @s 1 levels\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.target, \"xp add @s 1 levels\");\n            }"
+ ],
+ "act_clear_inventory": [
+  "mcm: {\n                ModActions.command(ctx, ctx.entity, \"clear @s\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.player, \"clear @s\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, ctx.target, \"clear @s\");\n            }"
+ ],
+ "act_fill": [
+  "mcm: {\n                ModActions.command(ctx, null, \"fill ~-1 ~0 ~-1 ~1 ~2 ~1 minecraft:stone\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"fill ~-1 ~0 ~-1 ~1 ~2 ~1 none\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"fill ~-1 ~0 ~-1 ~1 ~2 ~1 testmod:truc\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"fill ~-1 ~0 ~-1 ~1 ~2 ~1 #minecraft:logs\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"fill ~-1 ~0 ~-1 ~1 ~2 ~1 \");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"fill ~3 ~0 ~-1 ~1 ~2 ~1 minecraft:stone\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"fill ~-3 ~0 ~-1 ~1 ~2 ~1 minecraft:stone\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"fill ~0 ~0 ~-1 ~1 ~2 ~1 minecraft:stone\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"fill ~-1 ~3 ~-1 ~1 ~2 ~1 minecraft:stone\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"fill ~-1 ~-3 ~-1 ~1 ~2 ~1 minecraft:stone\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"fill ~-1 ~0 ~-1 ~1 ~2 ~1 minecraft:stone\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"fill ~-1 ~0 ~3 ~1 ~2 ~1 minecraft:stone\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"fill ~-1 ~0 ~-3 ~1 ~2 ~1 minecraft:stone\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"fill ~-1 ~0 ~0 ~1 ~2 ~1 minecraft:stone\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"fill ~-1 ~0 ~-1 ~3 ~2 ~1 minecraft:stone\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"fill ~-1 ~0 ~-1 ~-3 ~2 ~1 minecraft:stone\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"fill ~-1 ~0 ~-1 ~0 ~2 ~1 minecraft:stone\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"fill ~-1 ~0 ~-1 ~1 ~3 ~1 minecraft:stone\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"fill ~-1 ~0 ~-1 ~1 ~-3 ~1 minecraft:stone\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"fill ~-1 ~0 ~-1 ~1 ~0 ~1 minecraft:stone\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"fill ~-1 ~0 ~-1 ~1 ~2 ~3 minecraft:stone\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"fill ~-1 ~0 ~-1 ~1 ~2 ~-3 minecraft:stone\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"fill ~-1 ~0 ~-1 ~1 ~2 ~0 minecraft:stone\");\n            }"
+ ],
+ "act_break_block": [
+  "mcm: {\n                ModActions.breakBlock(ctx, 0, 0, 0, true);\n            }",
+  "mcm: {\n                ModActions.breakBlock(ctx, 3, 0, 0, true);\n            }",
+  "mcm: {\n                ModActions.breakBlock(ctx, -3, 0, 0, true);\n            }",
+  "mcm: {\n                ModActions.breakBlock(ctx, 0, 0, 0, true);\n            }",
+  "mcm: {\n                ModActions.breakBlock(ctx, 0, 3, 0, true);\n            }",
+  "mcm: {\n                ModActions.breakBlock(ctx, 0, -3, 0, true);\n            }",
+  "mcm: {\n                ModActions.breakBlock(ctx, 0, 0, 0, true);\n            }",
+  "mcm: {\n                ModActions.breakBlock(ctx, 0, 0, 3, true);\n            }",
+  "mcm: {\n                ModActions.breakBlock(ctx, 0, 0, -3, true);\n            }",
+  "mcm: {\n                ModActions.breakBlock(ctx, 0, 0, 0, true);\n            }",
+  "mcm: {\n                ModActions.breakBlock(ctx, 0, 0, 0, true);\n            }",
+  "mcm: {\n                ModActions.breakBlock(ctx, 0, 0, 0, false);\n            }",
+  "mcm: {\n                ModActions.breakBlock(ctx, 0, 0, 0, false);\n            }"
+ ],
+ "act_gamerule": [
+  "mcm: {\n                ModActions.command(ctx, null, \"gamerule keepInventory true\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"gamerule doDaylightCycle true\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"gamerule doWeatherCycle true\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"gamerule doMobSpawning true\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"gamerule mobGriefing true\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"gamerule doFireTick true\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"gamerule naturalRegeneration true\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"gamerule fallDamage true\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"gamerule doImmediateRespawn true\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"gamerule reducedDebugInfo true\");\n            }",
+  "mcm: {\n                ModActions.command(ctx, null, \"gamerule keepInventory false\");\n            }"
+ ],
+ "act_log": [
+  "mcm: {\n                ModActions.log(ctx, \"valeur = {value}\");\n            }",
+  "mcm: {\n                ModActions.log(ctx, \"/say \\\"hi\\\" {player}\");\n            }",
+  "mcm: {\n                ModActions.log(ctx, \"\");\n            }"
+ ],
+ "act_open_menu": [
+  "mcm: {\n                ModActions.openMenu(ctx, \"minecraft:stone\");\n            }",
+  "mcm: {\n                ModActions.openMenu(ctx, \"none\");\n            }",
+  "mcm: {\n                ModActions.openMenu(ctx, \"$MOD:truc\");\n            }",
+  "mcm: {\n                ModActions.openMenu(ctx, \"#minecraft:logs\");\n            }",
+  "mcm: {\n                ModActions.openMenu(ctx, \"\");\n            }"
+ ],
+ "cond_chance": [
+  "mcm: {\n                if (ModActions.chance(50.0)) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.chance(2.5)) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.chance(-3.0)) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.chance(0.0)) {\n                }\n            }"
+ ],
+ "cond_sneaking": [
+  "mcm: {\n                if (ModActions.isSneaking(ctx.entity)) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isSneaking(ctx.player)) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isSneaking(ctx.target)) {\n                }\n            }"
+ ],
+ "cond_holding": [
+  "mcm: {\n                if (ModActions.isHolding(ctx.entity, \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isHolding(ctx.player, \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isHolding(ctx.target, \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isHolding(ctx.entity, \"none\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isHolding(ctx.entity, \"$MOD:truc\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isHolding(ctx.entity, \"#minecraft:logs\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isHolding(ctx.entity, \"\")) {\n                }\n            }"
+ ],
+ "cond_on_ground": [
+  "mcm: {\n                if ((ctx.entity != null && ctx.entity.onGround())) {\n                }\n            }",
+  "mcm: {\n                if ((ctx.player != null && ctx.player.onGround())) {\n                }\n            }",
+  "mcm: {\n                if ((ctx.target != null && ctx.target.onGround())) {\n                }\n            }"
+ ],
+ "cond_in_water": [
+  "mcm: {\n                if ((ctx.entity != null && ctx.entity.isInWater())) {\n                }\n            }",
+  "mcm: {\n                if ((ctx.player != null && ctx.player.isInWater())) {\n                }\n            }",
+  "mcm: {\n                if ((ctx.target != null && ctx.target.isInWater())) {\n                }\n            }"
+ ],
+ "cond_is_player": [
+  "mcm: {\n                if ((ctx.entity instanceof net.minecraft.world.entity.player.Player)) {\n                }\n            }"
+ ],
+ "cond_entity_is": [
+  "mcm: {\n                if (ModActions.isEntity(ctx.entity, \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isEntity(ctx.entity, \"none\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isEntity(ctx.entity, \"$MOD:truc\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isEntity(ctx.entity, \"#minecraft:logs\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isEntity(ctx.entity, \"\")) {\n                }\n            }"
+ ],
+ "cond_day": [
+  "mcm: {\n                if (ctx.level.isDay()) {\n                }\n            }"
+ ],
+ "cond_night": [
+  "mcm: {\n                if (!ctx.level.isDay()) {\n                }\n            }"
+ ],
+ "cond_on_fire": [
+  "mcm: {\n                if ((ctx.entity != null && ctx.entity.isOnFire())) {\n                }\n            }",
+  "mcm: {\n                if ((ctx.player != null && ctx.player.isOnFire())) {\n                }\n            }",
+  "mcm: {\n                if ((ctx.target != null && ctx.target.isOnFire())) {\n                }\n            }"
+ ],
+ "cond_in_lava": [
+  "mcm: {\n                if ((ctx.entity != null && ctx.entity.isInLava())) {\n                }\n            }",
+  "mcm: {\n                if ((ctx.player != null && ctx.player.isInLava())) {\n                }\n            }",
+  "mcm: {\n                if ((ctx.target != null && ctx.target.isInLava())) {\n                }\n            }"
+ ],
+ "cond_touching": [
+  "mcm: {\n                if (ModActions.isTouching(ctx.entity, \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isTouching(ctx.player, \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isTouching(ctx.target, \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isTouching(ctx.entity, \"none\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isTouching(ctx.entity, \"$MOD:truc\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isTouching(ctx.entity, \"#minecraft:logs\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isTouching(ctx.entity, \"\")) {\n                }\n            }"
+ ],
+ "cond_standing_on": [
+  "mcm: {\n                if (ModActions.isStandingOn(ctx.entity, \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isStandingOn(ctx.player, \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isStandingOn(ctx.target, \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isStandingOn(ctx.entity, \"none\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isStandingOn(ctx.entity, \"$MOD:truc\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isStandingOn(ctx.entity, \"#minecraft:logs\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isStandingOn(ctx.entity, \"\")) {\n                }\n            }"
+ ],
+ "cond_block_near": [
+  "mcm: {\n                if (ModActions.isBlockNear(ctx, \"minecraft:stone\", 3)) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isBlockNear(ctx, \"none\", 3)) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isBlockNear(ctx, \"$MOD:truc\", 3)) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isBlockNear(ctx, \"#minecraft:logs\", 3)) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isBlockNear(ctx, \"\", 3)) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isBlockNear(ctx, \"minecraft:stone\", 3)) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isBlockNear(ctx, \"minecraft:stone\", -3)) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isBlockNear(ctx, \"minecraft:stone\", 0)) {\n                }\n            }"
+ ],
+ "cond_has_effect": [
+  "mcm: {\n                if (ModActions.hasEffect(ctx.entity, \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.hasEffect(ctx.player, \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.hasEffect(ctx.target, \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.hasEffect(ctx.entity, \"none\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.hasEffect(ctx.entity, \"$MOD:truc\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.hasEffect(ctx.entity, \"#minecraft:logs\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.hasEffect(ctx.entity, \"\")) {\n                }\n            }"
+ ],
+ "cond_in_rain": [
+  "mcm: {\n                if ((ctx.entity != null && ctx.level.isRainingAt(ctx.entity.blockPosition()))) {\n                }\n            }",
+  "mcm: {\n                if ((ctx.player != null && ctx.level.isRainingAt(ctx.player.blockPosition()))) {\n                }\n            }",
+  "mcm: {\n                if ((ctx.target != null && ctx.level.isRainingAt(ctx.target.blockPosition()))) {\n                }\n            }"
+ ],
+ "cond_biome": [
+  "mcm: {\n                if (ModActions.inBiome(ctx, \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.inBiome(ctx, \"none\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.inBiome(ctx, \"$MOD:truc\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.inBiome(ctx, \"#minecraft:logs\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.inBiome(ctx, \"\")) {\n                }\n            }"
+ ],
+ "cond_creative": [
+  "mcm: {\n                if ((ctx.player != null && ctx.player.isCreative())) {\n                }\n            }"
+ ],
+ "cond_has_item": [
+  "mcm: {\n                if ((ModActions.countItem(ctx.entity, \"minecraft:stone\") >= 1)) {\n                }\n            }",
+  "mcm: {\n                if ((ModActions.countItem(ctx.player, \"minecraft:stone\") >= 1)) {\n                }\n            }",
+  "mcm: {\n                if ((ModActions.countItem(ctx.target, \"minecraft:stone\") >= 1)) {\n                }\n            }",
+  "mcm: {\n                if ((ModActions.countItem(ctx.entity, \"minecraft:stone\") >= 3)) {\n                }\n            }",
+  "mcm: {\n                if ((ModActions.countItem(ctx.entity, \"minecraft:stone\") >= -3)) {\n                }\n            }",
+  "mcm: {\n                if ((ModActions.countItem(ctx.entity, \"minecraft:stone\") >= 0)) {\n                }\n            }",
+  "mcm: {\n                if ((ModActions.countItem(ctx.entity, \"none\") >= 1)) {\n                }\n            }",
+  "mcm: {\n                if ((ModActions.countItem(ctx.entity, \"$MOD:truc\") >= 1)) {\n                }\n            }",
+  "mcm: {\n                if ((ModActions.countItem(ctx.entity, \"#minecraft:logs\") >= 1)) {\n                }\n            }",
+  "mcm: {\n                if ((ModActions.countItem(ctx.entity, \"\") >= 1)) {\n                }\n            }"
+ ],
+ "cond_thunder": [
+  "mcm: {\n                if (ctx.level.isThundering()) {\n                }\n            }"
+ ],
+ "cond_sprinting": [
+  "mcm: {\n                if ((ctx.entity != null && ctx.entity.isSprinting())) {\n                }\n            }",
+  "mcm: {\n                if ((ctx.player != null && ctx.player.isSprinting())) {\n                }\n            }",
+  "mcm: {\n                if ((ctx.target != null && ctx.target.isSprinting())) {\n                }\n            }"
+ ],
+ "cond_flying": [
+  "mcm: {\n                if ((ctx.player != null && ctx.player.getAbilities().flying)) {\n                }\n            }"
+ ],
+ "cond_baby": [
+  "mcm: {\n                if (ModActions.isBaby(ctx.entity)) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isBaby(ctx.player)) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isBaby(ctx.target)) {\n                }\n            }"
+ ],
+ "cond_sky": [
+  "mcm: {\n                if (ctx.level.canSeeSky(ctx.entity != null ? ctx.entity.blockPosition() : ctx.pos.above())) {\n                }\n            }",
+  "mcm: {\n                if (ctx.level.canSeeSky(ctx.player != null ? ctx.player.blockPosition() : ctx.pos.above())) {\n                }\n            }",
+  "mcm: {\n                if (ctx.level.canSeeSky(ctx.target != null ? ctx.target.blockPosition() : ctx.pos.above())) {\n                }\n            }"
+ ],
+ "cond_dimension": [
+  "mcm: {\n                if (ModActions.inDimension(ctx, \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.inDimension(ctx, \"none\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.inDimension(ctx, \"$MOD:truc\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.inDimension(ctx, \"#minecraft:logs\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.inDimension(ctx, \"\")) {\n                }\n            }"
+ ],
+ "cond_rain": [
+  "mcm: {\n                if (ctx.level.isRaining()) {\n                }\n            }"
+ ],
+ "cond_powered": [
+  "mcm: {\n                if (ctx.level.hasNeighborSignal(ctx.pos)) {\n                }\n            }"
+ ],
+ "cond_block_at": [
+  "mcm: {\n                if (ModActions.isBlock(ctx.level.getBlockState(ctx.pos.offset(0, -1, 0)), \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isBlock(ctx.level.getBlockState(ctx.pos.offset(3, -1, 0)), \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isBlock(ctx.level.getBlockState(ctx.pos.offset(-3, -1, 0)), \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isBlock(ctx.level.getBlockState(ctx.pos.offset(0, -1, 0)), \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isBlock(ctx.level.getBlockState(ctx.pos.offset(0, 3, 0)), \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isBlock(ctx.level.getBlockState(ctx.pos.offset(0, -3, 0)), \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isBlock(ctx.level.getBlockState(ctx.pos.offset(0, 0, 0)), \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isBlock(ctx.level.getBlockState(ctx.pos.offset(0, -1, 3)), \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isBlock(ctx.level.getBlockState(ctx.pos.offset(0, -1, -3)), \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isBlock(ctx.level.getBlockState(ctx.pos.offset(0, -1, 0)), \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isBlock(ctx.level.getBlockState(ctx.pos.offset(0, -1, 0)), \"none\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isBlock(ctx.level.getBlockState(ctx.pos.offset(0, -1, 0)), \"$MOD:truc\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isBlock(ctx.level.getBlockState(ctx.pos.offset(0, -1, 0)), \"#minecraft:logs\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isBlock(ctx.level.getBlockState(ctx.pos.offset(0, -1, 0)), \"\")) {\n                }\n            }"
+ ],
+ "cond_target_is": [
+  "mcm: {\n                if (ModActions.isEntity(ctx.entity, \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isEntity(ctx.player, \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isEntity(ctx.target, \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isEntity(ctx.entity, \"none\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isEntity(ctx.entity, \"$MOD:truc\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isEntity(ctx.entity, \"#minecraft:logs\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isEntity(ctx.entity, \"\")) {\n                }\n            }"
+ ],
+ "cond_exists": [
+  "mcm: {\n                if ((ctx.entity != null)) {\n                }\n            }",
+  "mcm: {\n                if ((ctx.player != null)) {\n                }\n            }",
+  "mcm: {\n                if ((ctx.target != null)) {\n                }\n            }"
+ ],
+ "cond_wearing": [
+  "mcm: {\n                if (ModActions.isWearing(ctx.entity, \"mainhand\", \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isWearing(ctx.player, \"mainhand\", \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isWearing(ctx.target, \"mainhand\", \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isWearing(ctx.entity, \"mainhand\", \"none\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isWearing(ctx.entity, \"mainhand\", \"$MOD:truc\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isWearing(ctx.entity, \"mainhand\", \"#minecraft:logs\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isWearing(ctx.entity, \"mainhand\", \"\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isWearing(ctx.entity, \"offhand\", \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isWearing(ctx.entity, \"head\", \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isWearing(ctx.entity, \"chest\", \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isWearing(ctx.entity, \"legs\", \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.isWearing(ctx.entity, \"feet\", \"minecraft:stone\")) {\n                }\n            }"
+ ],
+ "cond_message": [
+  "mcm: {\n                if (ctx.text.toLowerCase().contains(\"aide\")) {\n                }\n            }",
+  "mcm: {\n                if (ctx.text.toLowerCase().contains(\"/say \\\"hi\\\" {player}\")) {\n                }\n            }",
+  "mcm: {\n                if (ctx.text.toLowerCase().contains(\"\")) {\n                }\n            }"
+ ],
+ "cond_entities_near": [
+  "mcm: {\n                if ((ModActions.entitiesNear(ctx, \"minecraft:stone\", 8).size() > 0)) {\n                }\n            }",
+  "mcm: {\n                if ((ModActions.entitiesNear(ctx, \"none\", 8).size() > 0)) {\n                }\n            }",
+  "mcm: {\n                if ((ModActions.entitiesNear(ctx, \"$MOD:truc\", 8).size() > 0)) {\n                }\n            }",
+  "mcm: {\n                if ((ModActions.entitiesNear(ctx, \"#minecraft:logs\", 8).size() > 0)) {\n                }\n            }",
+  "mcm: {\n                if ((ModActions.entitiesNear(ctx, \"*\", 8).size() > 0)) {\n                }\n            }",
+  "mcm: {\n                if ((ModActions.entitiesNear(ctx, \"minecraft:stone\", 3).size() > 0)) {\n                }\n            }",
+  "mcm: {\n                if ((ModActions.entitiesNear(ctx, \"minecraft:stone\", -3).size() > 0)) {\n                }\n            }",
+  "mcm: {\n                if ((ModActions.entitiesNear(ctx, \"minecraft:stone\", 0).size() > 0)) {\n                }\n            }"
+ ],
+ "cond_hostile": [
+  "mcm: {\n                if ((ctx.entity instanceof net.minecraft.world.entity.monster.Enemy)) {\n                }\n            }",
+  "mcm: {\n                if ((ctx.player instanceof net.minecraft.world.entity.monster.Enemy)) {\n                }\n            }",
+  "mcm: {\n                if ((ctx.target instanceof net.minecraft.world.entity.monster.Enemy)) {\n                }\n            }"
+ ],
+ "val_health": [
+  "mcm: {\n                if (ModActions.health(ctx.entity)) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.health(ctx.player)) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.health(ctx.target)) {\n                }\n            }"
+ ],
+ "val_y": [
+  "mcm: {\n                if ((ctx.entity != null ? ctx.entity.getY() : ctx.pos.getY())) {\n                }\n            }",
+  "mcm: {\n                if ((ctx.player != null ? ctx.player.getY() : ctx.pos.getY())) {\n                }\n            }",
+  "mcm: {\n                if ((ctx.target != null ? ctx.target.getY() : ctx.pos.getY())) {\n                }\n            }"
+ ],
+ "val_time": [
+  "mcm: {\n                if ((double) (ctx.level.getDayTime() % 24000L)) {\n                }\n            }"
+ ],
+ "val_coord": [
+  "mcm: {\n                if ((ctx.entity != null ? ctx.entity.getX() : (double) ctx.pos.getX())) {\n                }\n            }",
+  "mcm: {\n                if ((ctx.entity != null ? ctx.entity.getY() : (double) ctx.pos.getY())) {\n                }\n            }",
+  "mcm: {\n                if ((ctx.entity != null ? ctx.entity.getZ() : (double) ctx.pos.getZ())) {\n                }\n            }",
+  "mcm: {\n                if ((ctx.player != null ? ctx.player.getX() : (double) ctx.pos.getX())) {\n                }\n            }",
+  "mcm: {\n                if ((ctx.target != null ? ctx.target.getX() : (double) ctx.pos.getX())) {\n                }\n            }"
+ ],
+ "val_food": [
+  "mcm: {\n                if (ModActions.food(ctx.entity)) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.food(ctx.player)) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.food(ctx.target)) {\n                }\n            }"
+ ],
+ "val_xp": [
+  "mcm: {\n                if (ModActions.xpLevel(ctx.entity)) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.xpLevel(ctx.player)) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.xpLevel(ctx.target)) {\n                }\n            }"
+ ],
+ "val_armor": [
+  "mcm: {\n                if (ModActions.armor(ctx.entity)) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.armor(ctx.player)) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.armor(ctx.target)) {\n                }\n            }"
+ ],
+ "val_light": [
+  "mcm: {\n                if ((double) ctx.level.getMaxLocalRawBrightness(ctx.entity != null ? ctx.entity.blockPosition() : ctx.pos)) {\n                }\n            }"
+ ],
+ "val_count": [
+  "mcm: {\n                if ((double) ModActions.countItem(ctx.entity, \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if ((double) ModActions.countItem(ctx.entity, \"none\")) {\n                }\n            }",
+  "mcm: {\n                if ((double) ModActions.countItem(ctx.entity, \"$MOD:truc\")) {\n                }\n            }",
+  "mcm: {\n                if ((double) ModActions.countItem(ctx.entity, \"#minecraft:logs\")) {\n                }\n            }",
+  "mcm: {\n                if ((double) ModActions.countItem(ctx.entity, \"\")) {\n                }\n            }",
+  "mcm: {\n                if ((double) ModActions.countItem(ctx.player, \"minecraft:stone\")) {\n                }\n            }",
+  "mcm: {\n                if ((double) ModActions.countItem(ctx.target, \"minecraft:stone\")) {\n                }\n            }"
+ ],
+ "val_distance": [
+  "mcm: {\n                if (ModActions.distance(ctx)) {\n                }\n            }"
+ ],
+ "val_players": [
+  "mcm: {\n                if (ModActions.players(ctx)) {\n                }\n            }"
+ ],
+ "val_mem": [
+  "mcm: {\n                if (ModActions.memGet(ctx, ctx.entity, \"compteur\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.memGet(ctx, ctx.entity, \"/say \\\"hi\\\" {player}\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.memGet(ctx, ctx.entity, \"\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.memGet(ctx, ctx.player, \"compteur\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.memGet(ctx, null, \"compteur\")) {\n                }\n            }"
+ ],
+ "val_value": [
+  "mcm: {\n                if (ctx.value) {\n                }\n            }"
+ ],
+ "val_max_health": [
+  "mcm: {\n                if (ModActions.maxHealth(ctx.entity)) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.maxHealth(ctx.player)) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.maxHealth(ctx.target)) {\n                }\n            }"
+ ],
+ "val_day": [
+  "mcm: {\n                if ((double) (ctx.level.getDayTime() / 24000L)) {\n                }\n            }"
+ ],
+ "val_entities_near": [
+  "mcm: {\n                if ((double) ModActions.entitiesNear(ctx, \"minecraft:stone\", 8).size()) {\n                }\n            }",
+  "mcm: {\n                if ((double) ModActions.entitiesNear(ctx, \"none\", 8).size()) {\n                }\n            }",
+  "mcm: {\n                if ((double) ModActions.entitiesNear(ctx, \"$MOD:truc\", 8).size()) {\n                }\n            }",
+  "mcm: {\n                if ((double) ModActions.entitiesNear(ctx, \"#minecraft:logs\", 8).size()) {\n                }\n            }",
+  "mcm: {\n                if ((double) ModActions.entitiesNear(ctx, \"*\", 8).size()) {\n                }\n            }",
+  "mcm: {\n                if ((double) ModActions.entitiesNear(ctx, \"minecraft:stone\", 3).size()) {\n                }\n            }",
+  "mcm: {\n                if ((double) ModActions.entitiesNear(ctx, \"minecraft:stone\", -3).size()) {\n                }\n            }",
+  "mcm: {\n                if ((double) ModActions.entitiesNear(ctx, \"minecraft:stone\", 0).size()) {\n                }\n            }"
+ ],
+ "val_random": [
+  "mcm: {\n                if (ModActions.randDouble(0.0, 1.0)) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.randDouble(2.5, 1.0)) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.randDouble(-3.0, 1.0)) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.randDouble(0.0, 1.0)) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.randDouble(0.0, 2.5)) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.randDouble(0.0, -3.0)) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.randDouble(0.0, 0.0)) {\n                }\n            }"
+ ],
+ "val_name_of": [
+  "mcm: {\n                if ((ctx.entity != null ? ctx.entity.getName().getString() : \"\")) {\n                }\n            }",
+  "mcm: {\n                if ((ctx.player != null ? ctx.player.getName().getString() : \"\")) {\n                }\n            }",
+  "mcm: {\n                if ((ctx.target != null ? ctx.target.getName().getString() : \"\")) {\n                }\n            }"
+ ],
+ "val_event_text": [
+  "mcm: {\n                if (ctx.text) {\n                }\n            }"
+ ],
+ "cond_text_equals": [
+  "mcm: {\n                if (\"\".equalsIgnoreCase(\"\")) {\n                }\n            }",
+  "mcm: {\n                if (ModActions.fmt(7.0).equalsIgnoreCase(ModActions.fmt(7.0))) {\n                }\n            }"
+ ],
+ "act_message_text": [
+  "mcm: {\n                ModActions.message(ctx, ctx.entity, \"\");\n            }",
+  "mcm: {\n                ModActions.message(ctx, ctx.entity, ModActions.fmt(7.0));\n            }",
+  "mcm: {\n                ModActions.message(ctx, ctx.player, \"\");\n            }",
+  "mcm: {\n                ModActions.message(ctx, ctx.player, ModActions.fmt(7.0));\n            }",
+  "mcm: {\n                ModActions.message(ctx, ctx.target, \"\");\n            }",
+  "mcm: {\n                ModActions.message(ctx, ctx.target, ModActions.fmt(7.0));\n            }"
+ ]
+}

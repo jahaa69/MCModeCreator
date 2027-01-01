@@ -244,7 +244,7 @@ const COMMON_IMPORTS = [
 ];
 
 /** Code Java de la classe ModEvents ; `unsupported` liste les événements ignorés (Fabric) */
-export function modEventsJava(A: Api, PKG: string, hats: HatCode[], hasWait: boolean): { java: string; used: boolean; unsupported: string[] } {
+export function modEventsJava(A: Api, PKG: string, hats: HatCode[], hasWait: boolean, keepPlayerVars = false): { java: string; used: boolean; unsupported: string[] } {
   const imports = new Set<string>(COMMON_IMPORTS);
   const methods: string[] = [];
   const fabricRegs: string[] = [];
@@ -323,6 +323,24 @@ ${regs.map((r) => '        ' + r).join('\n')}
     public static void onLaterTick(TickEvent.ServerTickEvent event) {
         if (event.phase == TickEvent.Phase.END) ModActions.runLater();
     }`);
+    }
+  }
+
+  // Variables sauvegardées sur le joueur : recopiées quand il réapparaît (mort, retour de l'End)
+  if (keepPlayerVars) {
+    const copy = (from: string, to: string, ind: string) => `${ind}CompoundTag from = ${from}, to = ${to};
+${ind}for (String k : from.getAllKeys()) if (k.startsWith("mcmv_")) to.put(k, from.get(k).copy());
+`;
+    imports.add('net.minecraft.nbt.CompoundTag');
+    if (A.fabric) {
+      imports.add(`${FAPI}.entity.event.v1.ServerPlayerEvents`);
+      fabricRegs.push(`        ServerPlayerEvents.COPY_FROM.register((oldPlayer, newPlayer, alive) -> {
+${copy(A.persistentData('oldPlayer'), A.persistentData('newPlayer'), '            ')}        });`);
+    } else {
+      imports.add(A.imp.playerEvent);
+      methods.push(`    @SubscribeEvent
+    public static void onPlayerCloneVars(PlayerEvent.Clone event) {
+${copy(A.persistentData('event.getOriginal()'), A.persistentData('event.getEntity()'), '        ')}    }`);
     }
   }
 

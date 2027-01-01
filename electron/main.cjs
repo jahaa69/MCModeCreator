@@ -455,6 +455,43 @@ function withJava(javaHome) {
   return env;
 }
 let gradleProc = null;
+// Mode DEVELOPER : une erreur de compilation dans le code d'une carte est ramenée à sa ligne
+// (le générateur place « // >>> mcm-code card=… name="…" » juste avant le code de l'utilisateur)
+const JAVAC_FR = [
+  [/cannot find symbol/i, 'nom inconnu (faute de frappe ? fonction ou variable qui n’existe pas ?)'],
+  [/';' expected/i, 'il manque un point-virgule « ; » en fin de ligne'],
+  [/'\)' expected/i, 'il manque une parenthèse fermante « ) »'],
+  [/reached end of file while parsing|'}' expected/i, 'il manque une accolade fermante « } »'],
+  [/incompatible types/i, 'types incompatibles (ex. un texte là où il faut un nombre)'],
+  [/missing return statement/i, 'il manque un « return » (la carte doit renvoyer une valeur)'],
+  [/unreachable statement/i, 'ligne jamais exécutée (elle est après un return)'],
+  [/might not have been initialized/i, 'variable utilisée avant de lui donner une valeur'],
+  [/already defined/i, 'nom déjà utilisé'],
+  [/effectively final/i, 'une variable modifiée ailleurs ne peut pas servir dans later(…) : copiez-la d’abord (let copie = x;) et utilisez la copie'],
+  [/not a statement/i, 'cette ligne ne fait rien (instruction invalide)'],
+];
+function cardCodeError(line) {
+  const m = /^(.*ModCards\.java):(\d+): (?:error|erreur) ?: (.*)$/.exec(line);
+  if (!m) return null;
+  try {
+    const lines = fs.readFileSync(m[1], 'utf8').split(/\r?\n/);
+    const at = Number(m[2]) - 1;
+    // JavaScript traduit : chaque instruction Java commence par /*@ligne JS*/
+    let jsLine = null;
+    for (let i = at; i >= 0 && i >= at - 5000; i--) {
+      const js = /\/\*@(\d+)\*\//.exec(lines[i] || '');
+      if (js && jsLine === null) jsLine = Number(js[1]);
+      if (i === at) continue;
+      const mk = /\/\/ >>> mcm-code card=\S+ name=(".*")$/.exec(lines[i].trim());
+      if (mk) {
+        const fr = JAVAC_FR.find(([re]) => re.test(m[3]));
+        return `⚠ Carte « ${JSON.parse(mk[1])} », ligne ${jsLine ?? at - i} de votre code : ${fr ? fr[1] : m[3]}`;
+      }
+      if (/^\s*static final class Script_|^\s*public static /.test(lines[i])) break;
+    }
+  } catch { /* fichier illisible : on garde le message d'origine */ }
+  return null;
+}
 async function runGradle({ modId, task, javaMajor }) {
   if (gradleProc) throw new Error('Une tâche Gradle est déjà en cours.');
   const dir = await projectDirFor(modId);
@@ -478,6 +515,8 @@ async function runGradle({ modId, task, javaMajor }) {
     const pump = (level) => (buf) => buf.toString().split(/\r?\n/).filter(Boolean).forEach((l) => {
       if (/Cannot create directory|AccessDeniedException|Access is denied|Accès refusé/i.test(l)) writeBlocked = true;
       log(l, level);
+      const card = cardCodeError(l);
+      if (card) log(card, 'error');
     });
     gradleProc.stdout.on('data', pump('info'));
     gradleProc.stderr.on('data', pump('error'));
@@ -669,6 +708,16 @@ function createWindow() {
       await wait(1500);
       for (const st of steps) {
         try { if (st.js) await win.webContents.executeJavaScript(st.js); } catch (e) { console.log('JS error', st.name, e.message); }
+        // vraies touches clavier : [{keyCode:'Space', modifiers:['control']}, {text:'hea'}]
+        if (st.click) { // vrai clic souris au centre d'un élément (sélecteur CSS)
+          const r = await win.webContents.executeJavaScript(`(()=>{const b=document.querySelector(${JSON.stringify(st.click)})?.getBoundingClientRect(); return b && {x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2)}})()`);
+          if (r) { win.focus(); win.webContents.focus(); for (const type of ['mouseDown', 'mouseUp']) win.webContents.sendInputEvent({ type, x: r.x, y: r.y, button: 'left', clickCount: 1 }); }
+        }
+        for (const k of st.keys || []) {
+          await wait(150);
+          if (k.text) for (const ch of k.text) win.webContents.sendInputEvent({ type: 'char', keyCode: ch });
+          else for (const type of ['keyDown', 'keyUp']) win.webContents.sendInputEvent({ type, keyCode: k.keyCode, modifiers: k.modifiers || [] });
+        }
         await wait(st.wait || 700);
         const img = await win.webContents.capturePage();
         fs.writeFileSync(path.join(process.env.MCM_SHOTS, st.name + '.png'), img.toPNG());

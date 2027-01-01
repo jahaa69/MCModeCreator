@@ -8,7 +8,7 @@ const userData = path.join(workspace, '..', 'userdata');
 fs.mkdirSync(userData, { recursive: true });
 fs.writeFileSync(path.join(userData, 'settings.json'), JSON.stringify({ workspaceDir: workspace }));
 const fake = {
-  app: { getPath: (n) => (n === 'userData' ? userData : workspace), whenReady: () => new Promise(() => {}), on() {} },
+  app: { getVersion: () => '0.0.0-test', isPackaged: false, getPath: (n) => (n === 'userData' ? userData : workspace), whenReady: () => new Promise(() => {}), on() {} },
   BrowserWindow: class {}, ipcMain: { handle() {} }, dialog: {}, shell: {},
 };
 const orig = Module._load;

@@ -71,13 +71,32 @@ export interface MachineData extends BlockData {
 }
 
 /** Carte personnalisée (bloc de programmation créé par l'utilisateur) */
-export interface CardParam { name: string; type: 'number' | 'boolean' }
+/** Types de paramètres : number / boolean (d'origine), puis texte, identifiants Minecraft, « qui », position, liste de choix */
+export type CardParamType = 'number' | 'boolean' | 'text' | 'entity' | 'item' | 'block' | 'effect' | 'who' | 'position' | 'choice';
+export interface CardParam {
+  name: string;
+  type: CardParamType;
+  /** Liste de choix : les options proposées */
+  options?: string[];
+}
+/** action / condition / value (d'origine) ; text = renvoie un texte ; event = événement personnalisé ; timer = minuterie */
+export type CardKind = 'action' | 'condition' | 'value' | 'text' | 'event' | 'timer';
 export interface CardData {
-  kind: 'action' | 'condition' | 'value';
+  kind: CardKind;
   label: string;
   color: string;
   params: CardParam[];
   description: string;
+  /** Minuterie : secondes entre deux tours */
+  interval?: number;
+  /** Minuterie : nombre de tours (0 = sans fin, jusqu'à « arrêter ») */
+  repeat?: number;
+  /** blocks (par défaut) = contenu en blocs ; code = mode DEVELOPER */
+  mode?: 'blocks' | 'code';
+  /** Langage du mode DEVELOPER (Java pour l'instant) */
+  language?: 'java' | 'javascript' | 'python';
+  /** Code du mode DEVELOPER */
+  code?: string;
 }
 
 /** Espace de travail Blockly sérialisé (Blockly.serialization.workspaces.save) */
@@ -280,8 +299,27 @@ export interface ModProject {
   github?: { repo: string; visibility: 'public' | 'private'; url?: string };
   remoteId?: string;
   tags?: string[];
+  /** Variables du mod (gestionnaire de variables) */
+  variables?: ModVariable[];
   createdAt: number;
   updatedAt: number;
+}
+
+/** Variable déclarée dans le gestionnaire de variables du projet */
+export type VariableType = 'number' | 'text' | 'boolean' | 'entity';
+/** local = pendant l'événement (ou la carte) ; entity = attachée à une entité ; player = au joueur ; world = au monde */
+export type VariableScope = 'local' | 'entity' | 'player' | 'world';
+export interface ModVariable {
+  /** Identifiant stable (les blocs l'utilisent : renommer la variable ne casse rien) */
+  id: string;
+  name: string;
+  type: VariableType;
+  scope: VariableScope;
+  /** Gardée quand on quitte et relance le monde */
+  saved: boolean;
+  /** Valeur de départ (nombre, texte ou oui/non) */
+  initial?: string;
+  description?: string;
 }
 
 export interface Preset {

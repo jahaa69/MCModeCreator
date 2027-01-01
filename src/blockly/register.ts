@@ -4,12 +4,18 @@ import * as Fr from 'blockly/msg/fr';
 import { ACTION_BLOCKS, COLORS, CONDITION_BLOCKS, EVENT_BLOCKS, FABRIC_UNSUPPORTED_EVENTS, type ScriptContext } from './spec';
 import { norm, vanillaLabel } from '../lib/catalog';
 import { pickerOptions, type PickerOption } from '../components/McPicker';
-import type { CardData, ModElement, ModProject } from '../types';
+import type { CardData, CardParam, CardParamType, ModElement, ModProject } from '../types';
+import { TARGET_OPTIONS } from '../catalog/blockly';
+import { PARAM_MARK, cardKindInfo, choiceOptions, paramMark, paramTypeInfo } from '../lib/cards';
+import { varScopeInfo, varTypeInfo } from '../lib/variables';
 
 /** Projet courant : sert à remplir les menus déroulants (objets, blocs, créatures, menus du mod) */
 export const blocklyContext: { project: ModProject | null; element: ModElement | null } = { project: null, element: null };
 
 const label = (id: string) => {
+  const v = blocklyContext.project?.variables?.find((x) => x.id === id);
+  if (v) return v.name;
+  if (id.startsWith(PARAM_MARK)) return `📥 ${id.slice(PARAM_MARK.length + 2).replace(/_/g, ' ')}`;
   const [ns, path] = id.includes(':') ? id.split(':') : ['minecraft', id];
   if (ns === 'minecraft') return vanillaLabel(id);
   return `★ ${path.replace(/[._]/g, ' ')}`;
@@ -25,8 +31,34 @@ const VANILLA_LOOT: [string, string][] = [
   ['coffre bonus (début de partie)', 'minecraft:chests/spawn_bonus_chest'], ['pêche', 'minecraft:gameplay/fishing'],
 ];
 
+/** Bloc dont on calcule le menu déroulant (pour connaître les paramètres de carte utilisables) */
+let scopeBlock: Blockly.Block | null = null;
+/** Paramètres de carte utilisables par un bloc : ceux de l'événement personnalisé du bloc « 📣 quand … » qui le contient,
+ *  sinon ceux de la carte en cours d'édition */
+export function scopeParams(block: Blockly.Block | null = scopeBlock): CardParam[] {
+  const root = block?.getRootBlock();
+  const p = blocklyContext.project;
+  if (root?.type.startsWith('card_on_')) {
+    const el = p?.elements.find((e) => e.type === 'card' && 'card_on_' + e.registryName === root.type);
+    return (el?.data as CardData | undefined)?.params || [];
+  }
+  return blocklyContext.element?.type === 'card' ? (blocklyContext.element.data as CardData).params || [] : [];
+}
+/** Type de paramètre de carte accepté par chaque menu Minecraft */
+const MC_PARAM_TYPE: Record<string, CardParamType> = {
+  item: 'item', item_only: 'item', item_any: 'item', block: 'block', block_only: 'block', block_any: 'block',
+  entity: 'entity', mob: 'entity', entity_any: 'entity', effect: 'effect',
+};
+const paramOptions = (types: CardParamType[]): PickerOption[] =>
+  scopeParams().filter((x) => types.includes(x.type)).map((x) => ({ label: `📥 ${x.name} (paramètre)`, value: paramMark(x.name), group: '📥 Paramètres de la carte' }));
+
 /** Options d'un menu déroulant, avec leur groupe (pour la recherche) */
 function optionsWithGroups(kind: string): PickerOption[] {
+  const params = MC_PARAM_TYPE[kind] ? paramOptions([MC_PARAM_TYPE[kind]]) : [];
+  return [...params, ...baseOptions(kind)];
+}
+
+function baseOptions(kind: string): PickerOption[] {
   const p = blocklyContext.project;
   const o = (label: string, value: string, group = ''): PickerOption => ({ label, value, group });
   const any = (text: string) => [o(text, '*', '')];
@@ -53,11 +85,26 @@ function optionsWithGroups(kind: string): PickerOption[] {
       const list = p ? p.elements.filter((e) => e.type === 'structure').map((e) => o(`🏠 ${e.name}`, `${p.modId}:${e.registryName}`)) : [];
       return list.length ? list : [o('(créez d’abord une structure)', 'none')];
     }
-    case 'param': {
-      const card = blocklyContext.element?.type === 'card' ? (blocklyContext.element.data as CardData) : null;
-      const list = (card?.params || []).map((x) => o(x.name, x.name));
-      return list.length ? list : [o('(ajoutez un paramètre à la carte)', 'none')];
+    case 'param':
+    case 'param_any':
+    case 'param_who':
+    case 'param_pos': {
+      const types: CardParamType[] | null = kind === 'param' ? ['number', 'boolean', 'text'] : kind === 'param_who' ? ['who'] : kind === 'param_pos' ? ['position'] : null;
+      const list = scopeParams().filter((x) => !types || types.includes(x.type)).map((x) => o(`${x.name}  ${paramTypeInfo(x.type).emoji}`, x.name));
+      const what = kind === 'param_who' ? 'un paramètre « qui »' : kind === 'param_pos' ? 'un paramètre « position »' : 'un paramètre';
+      return list.length ? list : [o(`(ajoutez ${what} à la carte)`, 'none')];
     }
+    case 'var_number': case 'var_text': case 'var_boolean': case 'var_entity': case 'var_value': case 'var_any': {
+      const want = kind === 'var_value' ? ['number', 'text', 'boolean'] : kind === 'var_any' ? null : [kind.slice(4)];
+      const list = (p?.variables || []).filter((v) => !want || want.includes(v.type))
+        .map((v) => o(`${v.name}  ${varTypeInfo(v.type).emoji}${varScopeInfo(v.scope).emoji}`, v.id, '📦 Mes variables'));
+      return list.length ? list : [o('(créez une variable : bouton « 📦 Gérer les variables »)', 'none')];
+    }
+    case 'card_who': return [...TARGET_OPTIONS.map(([l, v]) => o(l, v)), ...paramOptions(['who'])];
+    case 'card_pos': return [
+      o('ici (là où se passe l’événement)', 'here'), o('à la position du joueur', 'player'), o('à la position de l’entité', 'entity'),
+      o('à la position de l’autre entité', 'target'), ...paramOptions(['position']),
+    ];
     case 'dimension': return [
       ...(p ? p.elements.filter((e) => e.type === 'biome' && (e.data as any).createDimension).map((e) => o(`★ ${e.name}`, `${p.modId}:${e.registryName}`)) : []),
       o('Overworld', 'minecraft:overworld'), o('Nether', 'minecraft:the_nether'), o('End', 'minecraft:the_end'),
@@ -66,6 +113,13 @@ function optionsWithGroups(kind: string): PickerOption[] {
       const list = p ? p.elements.filter((e) => e.type === 'menu').map((e) => o(`🖼️ ${e.name}`, e.registryName)) : [];
       return list.length ? list : [o('(créez d’abord un menu)', 'none')];
     }
+  }
+  if (typeof kind === 'string' && kind.startsWith('choice:')) {
+    // choice:<registryName de la carte>:<nom du paramètre>
+    const [, reg, name] = kind.split(':');
+    const el = p?.elements.find((e) => e.type === 'card' && e.registryName === reg);
+    const prm = (el?.data as CardData | undefined)?.params?.find((x) => x.name === name);
+    return [...(prm ? choiceOptions(prm).map((v) => o(v, v)) : [o('—', 'none')]), ...paramOptions(['choice', 'text'])];
   }
   return [];
 }
@@ -85,7 +139,9 @@ class FieldMc extends Blockly.FieldDropdown {
   private extra: string | null = null;
   constructor(kind: string, value?: string) {
     super(function (this: FieldMc) {
+      scopeBlock = (this as any)?.getSourceBlock?.() ?? null;
       const o = optionsFor(kind);
+      scopeBlock = null;
       const extra = (this as any)?.extra as string | null;
       if (extra && !o.some(([, v]) => v === extra)) o.push([label(extra), extra]);
       return o;
@@ -104,7 +160,9 @@ class FieldMc extends Blockly.FieldDropdown {
     return null;
   }
   protected showEditor_(e?: MouseEvent) {
+    scopeBlock = this.getSourceBlock();
     const all = optionsWithGroups(this.kind);
+    scopeBlock = null;
     if (all.length <= 24) { super.showEditor_(e); return; }
     Blockly.DropDownDiv.clearContent();
     const root = document.createElement('div');
@@ -170,42 +228,120 @@ export function registerBlocks() {
   Blockly.common.defineBlocksWithJsonArray([...Object.values(EVENT_BLOCKS).flat(), ...ACTION_BLOCKS, ...CONDITION_BLOCKS]);
 }
 
-/** Crée (ou met à jour) un bloc Blockly pour chaque carte personnalisée du projet */
+/** Crée (ou met à jour) un bloc Blockly pour chaque carte personnalisée du projet
+ *  (et, pour un événement personnalisé, son bloc « 📣 quand … ») */
 export function registerCardBlocks(project: ModProject | null) {
   for (const el of project?.elements.filter((e) => e.type === 'card') || []) {
     const c = el.data as CardData;
     const type = 'card_call_' + el.registryName;
+    const kind = cardKindInfo(c.kind);
+    const title = c.label || el.name;
+    const prefix = c.kind === 'event' ? '📣 déclencher' : c.kind === 'timer' ? '⏱️ lancer' : '🃏';
     (Blockly.Blocks as any)[type] = {
       init(this: Blockly.Block) {
-        this.appendDummyInput().appendField(`🃏 ${c.label || el.name}`);
+        this.appendDummyInput().appendField(`${prefix} ${title}`);
         for (const p of c.params || []) {
-          this.appendValueInput('P_' + p.name).setCheck(p.type === 'number' ? 'Number' : 'Boolean').appendField(p.name);
+          const key = 'P_' + p.name;
+          switch (p.type) {
+            case 'number': case 'boolean': case 'text':
+              this.appendValueInput(key).setCheck(p.type === 'number' ? 'Number' : p.type === 'boolean' ? 'Boolean' : 'String').appendField(p.name);
+              break;
+            default: {
+              const info = paramTypeInfo(p.type);
+              const fkind = p.type === 'who' ? 'card_who' : p.type === 'position' ? 'card_pos' : p.type === 'choice' ? `choice:${el.registryName}:${p.name}` : info.mcKind!;
+              this.appendDummyInput(key).appendField(p.name).appendField(new FieldMc(fkind), key);
+            }
+          }
         }
         this.setInputsInline(true);
-        if (c.kind === 'action') {
+        if (kind.output) this.setOutput(true, kind.output);
+        else {
           this.setPreviousStatement(true);
           this.setNextStatement(true);
-        } else {
-          this.setOutput(true, c.kind === 'condition' ? 'Boolean' : 'Number');
         }
         this.setColour(c.color || COLORS.card);
-        this.setTooltip(c.description || 'Carte personnalisée');
+        const tips: Record<string, string> = {
+          event: 'Déclenche votre événement : tous les blocs « 📣 quand … » du mod réagissent.',
+          timer: `Démarre la minuterie (toutes les ${c.interval || 1} s${c.repeat ? `, ${c.repeat} fois` : ', sans fin'}).`,
+        };
+        this.setTooltip(c.description || tips[c.kind] || 'Carte personnalisée');
       },
     };
+    // Toujours défini (même si la carte n'est plus un événement) pour ne pas perdre les blocs déjà posés
+    {
+      const isEvent = c.kind === 'event';
+      (Blockly.Blocks as any)['card_on_' + el.registryName] = {
+        init(this: Blockly.Block) {
+          this.appendDummyInput().appendField(isEvent ? `📣 quand « ${title} » se produit` : `📣 quand « ${title} » (⚠ n’est plus un événement : ignoré)`);
+          this.appendStatementInput('DO');
+          this.setColour(COLORS.event);
+          this.setTooltip('Réagit à votre événement personnalisé. Dedans, les paramètres de l’événement sont dans « 📥 paramètre ».');
+          (this as any).hat = 'cap';
+        },
+      };
+    }
   }
 }
 
-function cardToolbox(project: ModProject | null, exceptId?: string) {
+/** Prépare un espace de travail enregistré pour le chargement : Blockly refuse TOUT l'espace si un bloc
+ *  a une entrée qui n'existe plus (paramètre de carte renommé ou changé de type) ou un type inconnu
+ *  (carte supprimée). On retire seulement ces morceaux, le reste est conservé. */
+export function sanitizeWorkspace<T extends { blocks?: { blocks?: any[] } }>(ws: T, project: ModProject | null): T {
+  const cards = new Map((project?.elements || []).filter((e) => e.type === 'card').map((e) => [e.registryName, e.data as CardData]));
+  const fix = (b: any): any => {
+    if (!b || typeof b !== 'object') return b;
+    if (!(Blockly.Blocks as any)[b.type]) return fix(b.next?.block) ?? undefined; // bloc inconnu : on garde la suite
+    const out = { ...b };
+    if (b.inputs) {
+      const card = b.type.startsWith('card_call_') ? cards.get(b.type.slice(10)) : undefined;
+      const allowed = card ? new Set((card.params || []).filter((p) => ['number', 'boolean', 'text'].includes(p.type)).map((p) => 'P_' + p.name)) : null;
+      out.inputs = {};
+      for (const [k, v] of Object.entries<any>(b.inputs)) {
+        if (allowed && !allowed.has(k)) continue;
+        const iv: any = {};
+        if (v?.block) { const x = fix(v.block); if (x) iv.block = x; }
+        if (v?.shadow) { const x = fix(v.shadow); if (x) iv.shadow = x; }
+        if (iv.block || iv.shadow) out.inputs[k] = iv;
+      }
+    }
+    if (b.next?.block) { const x = fix(b.next.block); out.next = x ? { block: x } : undefined; if (!x) delete out.next; }
+    return out;
+  };
+  if (!ws?.blocks?.blocks) return ws;
+  return { ...ws, blocks: { ...ws.blocks, blocks: ws.blocks.blocks.map(fix).filter(Boolean) } };
+}
+
+/** Valeur par défaut d'une entrée de paramètre dans le menu */
+function paramShadow(p: CardParam) {
+  if (p.type === 'number') return { shadow: { type: 'math_number', fields: { NUM: 1 } } };
+  if (p.type === 'boolean') return { block: { type: 'logic_boolean', fields: { BOOL: 'TRUE' } } };
+  if (p.type === 'text') return { shadow: { type: 'text', fields: { TEXT: '' } } };
+  return null;
+}
+
+function cardToolbox(project: ModProject | null, ctx: ScriptContext, exceptId?: string) {
   const cards = (project?.elements || []).filter((e) => e.type === 'card' && e.id !== exceptId);
   if (!cards.length) return [{ kind: 'label', text: 'Aucune carte : « + » → 🃏 Carte personnalisée' }];
-  return cards.map((e) => {
+  const out: any[] = [];
+  for (const e of cards) {
     const c = e.data as CardData;
-    const inputs = Object.fromEntries((c.params || []).map((p) => [
-      'P_' + p.name,
-      p.type === 'number' ? { shadow: { type: 'math_number', fields: { NUM: 1 } } } : { block: { type: 'logic_boolean', fields: { BOOL: 'TRUE' } } },
-    ]));
-    return { kind: 'block', type: 'card_call_' + e.registryName, inputs };
-  });
+    const inputs = Object.fromEntries((c.params || []).map((p) => ['P_' + p.name, paramShadow(p)]).filter(([, v]) => v));
+    out.push({ kind: 'block', type: 'card_call_' + e.registryName, inputs });
+  }
+  const events = cards.filter((e) => (e.data as CardData).kind === 'event');
+  if (events.length) {
+    out.push({ kind: 'label', text: '📣 Réagir à vos événements (dans n’importe quel élément)' });
+    for (const e of events) out.push({ kind: 'block', type: 'card_on_' + e.registryName });
+    const types = new Set(events.flatMap((e) => ((e.data as CardData).params || []).map((p) => p.type)));
+    if (types.size && ctx !== 'card') {
+      out.push({ kind: 'label', text: 'Dans « 📣 quand … » : les paramètres de l’événement' });
+      if (types.has('number') || types.has('boolean') || types.has('text')) out.push(blk('card_param'));
+      out.push(blk('card_param_is'));
+      if (types.has('who')) out.push(blk('card_as'));
+      if (types.has('position')) out.push(blk('card_at'));
+    }
+  }
+  return out;
 }
 
 export const mcTheme = () =>
@@ -230,6 +366,24 @@ export const mcTheme = () =>
 
 const blk = (type: string, extra: Record<string, unknown> = {}) => ({ kind: 'block', type, ...extra });
 const num = (v: number) => ({ shadow: { type: 'math_number', fields: { NUM: v } } });
+
+/** Catégorie du menu de blocs (« 🧍 Joueur », « ❤️ Entités »…) de chaque type de bloc */
+export function toolboxCategories(): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const cat of toolboxFor('script').contents as any[]) {
+    for (const item of cat.contents || []) if (item.kind === 'block' && !map.has(item.type)) map.set(item.type, cat.name);
+  }
+  return map;
+}
+
+/** Modèle d'un bloc tel que dans le menu (avec ses valeurs par défaut), prêt à être ajouté à l'espace de travail */
+export function toolboxBlock(ctx: ScriptContext, project: ModProject | null, type: string, elementId?: string): Record<string, any> {
+  for (const cat of toolboxFor(ctx, project, elementId).contents as any[]) {
+    const item = (cat.contents || []).find((i: any) => i.kind === 'block' && i.type === type);
+    if (item) { const { kind: _k, ...json } = item; return json; }
+  }
+  return { type };
+}
 
 export function toolboxFor(ctx: ScriptContext, project: ModProject | null = null, elementId?: string) {
   const actionTypes = (types: string[]) => types.map((t) => blk(t));
@@ -261,9 +415,28 @@ export function toolboxFor(ctx: ScriptContext, project: ModProject | null = null
           blk('act_mem_set', { inputs: { VALUE: num(0) } }), blk('act_mem_add', { inputs: { VALUE: num(1) } }), blk('val_mem'),
         ],
       },
-      { kind: 'category', name: '📦 Variables', colour: '#a55b80', custom: 'VARIABLE' },
-      { kind: 'category', name: '⭐ Mes cartes', colour: COLORS.card, contents: cardToolbox(project, elementId) },
-      ...(ctx === 'card' ? [{ kind: 'category', name: '🃏 Ma carte', colour: COLORS.card, contents: [blk('card_return'), blk('card_param')] }] : []),
+      {
+        kind: 'category', name: '📦 Mes variables', colour: COLORS.memory,
+        contents: [
+          { kind: 'button', text: '📦 Gérer les variables (créer, renommer…)', callbackKey: 'mcm_manage_vars' },
+          { kind: 'label', text: 'Scores, équipes, interrupteurs, entités à retenir… (voir le gestionnaire)' },
+          blk('var_set', { inputs: { VALUE: num(0) } }), blk('var_add', { inputs: { VALUE: num(1) } }),
+          blk('var_get_number'), blk('var_get_text'), blk('var_get_bool'),
+          blk('var_set_entity'), blk('var_entity_exists'), blk('var_as'),
+        ],
+      },
+      { kind: 'category', name: '🧮 Variables rapides (nombres)', colour: '#a55b80', custom: 'VARIABLE' },
+      {
+        kind: 'category', name: '💬 Textes', colour: COLORS.ui,
+        contents: [
+          { kind: 'label', text: 'Dans un message, {nom} insère une variable, un paramètre de carte ou une carte « texte »' },
+          blk('text'), blk('text_join', { extraState: { itemCount: 2 }, inputs: { ADD0: { shadow: { type: 'text', fields: { TEXT: 'Score : ' } } } } }),
+          blk('act_message_text', { inputs: { TEXT: { shadow: { type: 'text', fields: { TEXT: 'Bonjour' } } } } }),
+          blk('val_name_of'), blk('val_event_text'), blk('cond_text_equals'),
+        ],
+      },
+      { kind: 'category', name: '⭐ Mes cartes', colour: COLORS.card, contents: cardToolbox(project, ctx, elementId) },
+      ...(ctx === 'card' ? [{ kind: 'category', name: '🃏 Ma carte', colour: COLORS.card, contents: [blk('card_return'), blk('card_param'), blk('card_param_is'), blk('card_as'), blk('card_at')] }] : []),
       { kind: 'sep' },
       {
         kind: 'category', name: '❓ Conditions', colour: COLORS.condition,

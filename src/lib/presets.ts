@@ -245,6 +245,29 @@ export const BUILTIN_PRESETS: Preset[] = [
       act('card_return', {}, { VALUE: act('logic_boolean', { BOOL: 'FALSE' }) }),
     )),
   }),
+  P('card', 'Rang du joueur', 'Texte : « ⭐ Vétéran » au-delà de 30 niveaux d’expérience, sinon « 🌱 Débutant ». À insérer dans un message avec {rang du joueur}', { ...defaultCard(), kind: 'text', label: 'rang du joueur', color: '#26a69a' }, {
+    workspace: ws(hat('card_def', {},
+      iff(act('logic_compare', { OP: 'GT' }, { A: act('val_xp', { TARGET: 'player' }), B: n(30) }), [act('card_return', {}, { VALUE: act('text', { TEXT: '⭐ Vétéran' }) })]),
+      act('card_return', {}, { VALUE: act('text', { TEXT: '🌱 Débutant' }) }),
+    )),
+  }),
+  P('card', 'Trésor découvert', 'Événement personnalisé : « 📣 déclencher » le lance (ex. en cassant un bloc), et chaque « 📣 quand … » du mod réagit', {
+    ...defaultCard(), kind: 'event', label: 'trésor découvert', color: '#ffb300', params: [{ name: 'qui', type: 'who' }, { name: 'objet', type: 'item' }],
+  }, {
+    workspace: ws(hat('card_def', {}, hat('card_as', { PARAM: 'qui' },
+      act('act_title', { TEXT: '💰 Trésor !', MODE: 'title', TARGET: 'entity' }),
+      act('act_give', { ITEM: 'mcmparam:p_objet', COUNT: 1, TARGET: 'entity' }),
+      act('act_sound', { SOUND: 'minecraft:entity.player.levelup', VOLUME: 1, PITCH: 1 }),
+    ))),
+  }),
+  P('card', 'Régénération progressive', 'Minuterie : soigne de 1 point chaque seconde, 10 fois, avec des cœurs', {
+    ...defaultCard(), kind: 'timer', label: 'régénération progressive', color: '#66bb6a', interval: 1, repeat: 10, params: [{ name: 'qui', type: 'who' }],
+  }, {
+    workspace: ws(hat('card_def', {}, hat('card_as', { PARAM: 'qui' },
+      act('act_heal', { TARGET: 'entity' }, { AMOUNT: n(1) }),
+      act('act_particle', { PARTICLE: 'minecraft:heart', TARGET: 'entity' }),
+    ))),
+  }),
   // ---------------------------------------------------------------- Fonctionnalités
   P('script', 'Message de bienvenue', 'Accueille chaque joueur et lui donne du pain', { ...defaultScript() }, {
     workspace: ws(hat('ev_player_join', {}, act('act_message', { TEXT: 'Bienvenue {player} !', TARGET: 'player' }), act('act_give', { COUNT: 3, ITEM: 'minecraft:bread', TARGET: 'player' }))),
