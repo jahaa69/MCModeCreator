@@ -9,6 +9,9 @@ import { DEV_FUNCTIONS, DEV_VARIABLES, type DevFunction, type DevType } from '..
 import type { CardParam } from '../types';
 import { paramTypeInfo } from '../lib/cards';
 import { devParamName } from './devcode';
+import { blockJava, variableByName } from './script';
+import { BLOCK_BY_CODE, mcHasBody, mcParams, WHO_NAMES } from '../lib/codeblocks/mapping';
+import type { BlockJson } from '../types';
 
 export interface JsIssue { line: number; col: number; message: string }
 export interface JsResult { java: string; methods: string; errors: JsIssue[] }
@@ -19,6 +22,9 @@ const devT = (t: DevType): T => (t === 'int' ? 'double' : t === 'Runnable' ? 'Ob
 const javaT = (t: T) => (t === 'null' || t === 'void' ? 'Object' : t.replace('List<', 'java.util.List<'));
 const isNum = (t: T) => t === 'double';
 const isEntity = (t: T) => t === 'Entity' || t === 'Player';
+
+/** Préfixe interne : le résultat d'un appel « mc.xxx » est déjà une instruction Java complète */
+const STMT = '\u0000stmt:';
 
 class Fail extends Error { constructor(public node: any, msg: string) { super(msg); } }
 
@@ -64,6 +70,8 @@ export function translateAst(ast: any, cardParams: CardParam[], cardReturn: 'voi
   let currentFn: Fn | null = null;
   let retType: T | null = null;
   let lambda = 0;
+  let mcBody = 0;
+  let whileCount = 0;
   let mode: 'infer' | 'emit' = 'emit';
 
   const L = (node: any) => `/*@${node?.loc?.start.line ?? 0}*/ `;
@@ -87,8 +95,75 @@ export function translateAst(ast: any, cardParams: CardParam[], cardReturn: 'voi
     return e;
   }
 
+  /** Valeur fixe (champ du bloc) attendue pour un paramètre d'un appel « mc.xxx(…) » */
+  function fieldValue(a: any, p: any, fnName: string): any {
+    const opts: [string, string][] | undefined = p.options;
+    const lit = a.type === 'Literal' ? a.value : a.type === 'UnaryExpression' && a.operator === '-' && a.argument.type === 'Literal' && typeof a.argument.value === 'number' ? -a.argument.value : undefined;
+    const label = `« ${p.name || p.field} » de mc.${fnName}`;
+    if (p.type === 'who' || p.type === 'scope') {
+      const v = a.type === 'Identifier' && !lookup(a.name) ? a.name : lit;
+      const allowed = (opts || (p.type === 'who' ? WHO_NAMES.map((w) => [w, w]) : [['', 'entity'], ['', 'player'], ['', 'world']])).map((o: any) => o[1]);
+      if (typeof v !== 'string' || !allowed.includes(v)) fail(a, `${label} : écrivez ${allowed.join(', ')}`);
+      return v;
+    }
+    if (p.type === 'enum') {
+      const allowed = (opts || []).map((o) => o[1]);
+      if (typeof lit !== 'string' || !allowed.includes(lit)) fail(a, `${label} : valeurs possibles ${allowed.map((x) => `"${x}"`).join(', ')}`);
+      return lit;
+    }
+    if (p.type === 'number') { if (typeof lit !== 'number') fail(a, `${label} : un nombre fixe est attendu (ex. 5), pas un calcul`); return lit; }
+    if (p.type === 'boolean') { if (typeof lit !== 'boolean') fail(a, `${label} : true ou false`); return lit; }
+    if (typeof lit !== 'string') fail(a, `${label} : un texte fixe entre guillemets est attendu`);
+    if (p.type === 'mc' && String(p.mcKind || '').startsWith('var_')) {
+      const v = variableByName(lit);
+      if (!v) fail(a, `Variable « ${lit} » introuvable : créez-la dans le gestionnaire de variables`);
+      return v!.id;
+    }
+    return lit;
+  }
+
+  /** mc.xxx(…) : n'importe quel bloc du catalogue ; le Java est celui que produirait le bloc */
+  function blockCall(node: any, name: string): [string, T] {
+    const fn = BLOCK_BY_CODE.get(name);
+    if (!fn) {
+      const close = [...BLOCK_BY_CODE.keys()].find((k) => k.toLowerCase() === name.toLowerCase());
+      return fail(node.callee.property, close ? `Bloc inconnu « mc.${name} » : vouliez-vous « mc.${close} » ?` : `Bloc inconnu « mc.${name} » (Ctrl+Espace pour la liste)`);
+    }
+    const ps = mcParams(fn);
+    const body = mcHasBody(fn);
+    const want = ps.length + (body ? 1 : 0);
+    if (node.arguments.length !== want) fail(node, `mc.${name} attend ${want} valeur(s) : mc.${name}(${[...ps.map((p) => p.name || p.field), ...(body ? ['() => { … }'] : [])].join(', ')})`);
+    const b: BlockJson = { type: fn.id, fields: {}, inputs: {} };
+    ps.forEach((p, i) => {
+      const a = node.arguments[i];
+      if (p.input) {
+        const [e, t] = expr(a);
+        const java = p.check === 'Number' ? coerce(a, [e, t], 'double') : p.check === 'Boolean' ? coerce(a, [e, t], 'boolean') : e;
+        b.inputs![p.field] = { block: { type: 'mcm_java', fields: { JAVA: java, JT: p.check === 'Number' ? 'double' : p.check === 'Boolean' ? 'boolean' : t } } };
+      } else b.fields![p.field] = fieldValue(a, p, name);
+    });
+    if (body) {
+      const a = node.arguments[ps.length];
+      if (a.type !== 'ArrowFunctionExpression' && a.type !== 'FunctionExpression') fail(a, `Le dernier paramètre de mc.${name} est ce qu'il faut faire : () => { … }`);
+      if (a.params.length) fail(a, `La fonction donnée à mc.${name} ne prend pas de paramètre : () => { … }`);
+      const isLambda = fn.id === 'ctl_wait';
+      if (isLambda) lambda++;
+      mcBody++;
+      push();
+      const inner = a.body.type === 'BlockStatement' ? block(a.body.body, '') : `${L(a.body)}${exprStatement(a.body)}\n`;
+      pop();
+      mcBody--;
+      if (isLambda) lambda--;
+      b.inputs!.DO = { block: { type: 'mcm_java_stmt', fields: { JAVA: inner } } };
+    }
+    const r = blockJava(b);
+    if (r.isExpr) return [r.java, fn.output === 'Number' ? 'double' : fn.output === 'Boolean' ? 'boolean' : fn.output === 'String' ? 'String' : 'Object'];
+    return [STMT + r.java, 'void'];
+  }
+
   function call(node: any): [string, T] {
     const c = node.callee;
+    if (c.type === 'MemberExpression' && !c.computed && c.object.type === 'Identifier' && c.object.name === 'mc' && !lookup('mc')) return blockCall(node, c.property.name);
     // console.log(x)
     if (c.type === 'MemberExpression' && c.object.type === 'Identifier' && c.object.name === 'console') {
       const args = node.arguments.map((a: any) => { const [e, t] = expr(a); return asText(e, t); });
@@ -182,7 +257,8 @@ export function translateAst(ast: any, cardParams: CardParam[], cardReturn: 'voi
         const local = lookup(n.name);
         if (local) return [n.name, local];
         const dv = DEV_VARIABLES.find((v) => v.name === n.name);
-        if (dv) return [n.name, dv.type as T];
+        // dans le corps d'un bloc « pour chaque… » l'entité change : on passe par ctx (remplacé par le générateur)
+        if (dv) return [mcBody ? dv.java : n.name, dv.type as T];
         if (API.has(n.name) || fns.has(n.name)) fail(n, `« ${n.name} » est une fonction : ajoutez des parenthèses, ex. ${n.name}(…)`);
         return fail(n, `Nom inconnu « ${n.name} » (variable non déclarée ? utilisez let ${n.name} = …)`);
       }
@@ -267,7 +343,9 @@ export function translateAst(ast: any, cardParams: CardParam[], cardReturn: 'voi
   function exprStatement(n: any): string {
     if (n.type === 'AssignmentExpression' || n.type === 'UpdateExpression') return assign(n);
     if (n.type !== 'CallExpression') fail(n, 'Cette ligne ne fait rien : appelez une fonction ou changez une variable');
-    return `${expr(n)[0]};`;
+    const e = expr(n)[0];
+    // bloc « mc.xxx » : instruction(s) Java complète(s), déjà terminée(s)
+    return e.startsWith(STMT) ? e.slice(STMT.length) : `${e};`;
   }
 
   function stmt(s: any, ind: string): string {
@@ -296,7 +374,9 @@ export function translateAst(ast: any, cardParams: CardParam[], cardReturn: 'voi
         case 'WhileStatement': {
           const [c, t] = expr(s.test);
           if (t !== 'boolean') fail(s.test, 'La condition d’un while doit être vrai / faux');
-          return `${ind}${L(s)}while (${c}) {\n${inner(s.body, ind)}${ind}}\n`;
+          // Protection (comme le bloc « répéter tant que ») : 1000 tours au plus, le serveur ne peut pas se bloquer
+          const w = `mcmW${whileCount++}`;
+          return `${ind}${L(s)}for (int ${w} = 0; ${w} < 1000 && (${c}); ${w}++) {\n${inner(s.body, ind)}${ind}}\n`;
         }
         case 'ForStatement': {
           push();

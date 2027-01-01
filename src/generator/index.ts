@@ -1,4 +1,5 @@
 import type { BiomeData, BlockData, CardData, GeneratedFile, ItemData, MachineData, MenuData, MobData, ModElement, ModProject, OreData, StructureData } from '../types';
+import { javaComment } from './javaText';
 import { familyOf, type Family } from '../lib/versions';
 import { api, type Api } from './family';
 import { cardMethod, codeFor, compileCardHats, compileWorkspace, paramVar, setCardContext, setModId, setVariables, type CardInfo, type HatCode } from './script';
@@ -17,6 +18,8 @@ export const pascal = (s: string) => {
   const p = s.replace(/(^|[_\-\s]+)([a-zA-Z0-9])/g, (_m, _a, c) => c.toUpperCase()).replace(/[^a-zA-Z0-9]/g, '');
   return /^[0-9]/.test(p) ? 'X' + p : p;
 };
+// Texte sûr dans un commentaire Java : un nom contenant « * / » (sans espace) fermerait le commentaire → injection de code
+export const cmt = javaComment;
 export const CONST = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, '_').replace(/^([0-9])/, '_$1');
 export const toRegistryName = (s: string) =>
   s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').replace(/^([0-9])/, 'n$1') || 'element';
@@ -797,7 +800,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** ${el.name} — généré par MC Mod Creator */
+/** ${cmt(el.name)} — généré par MC Mod Creator */
 public class ${cls} extends Block {
     public ${cls}(BlockBehaviour.Properties properties) {
         super(properties);
@@ -1034,7 +1037,7 @@ import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.level.Level;
 
-/** ${el.name} — généré par MC Mod Creator */
+/** ${cmt(el.name)} — généré par MC Mod Creator */
 public class ${cls} extends ${isSword ? 'SwordItem' : 'Item'} {
     public ${cls}(Item.Properties properties) {
 ${ctor}
@@ -1211,7 +1214,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 
-/** ${el.name} — généré par MC Mod Creator */
+/** ${cmt(el.name)} — généré par MC Mod Creator */
 public class ${cls} extends ${base} {
     public ${cls}(EntityType<? extends ${cls}> type, Level level) {
         super(type, level);${d.noGravity ? '\n        this.setNoGravity(true);' : ''}${!A.v121 && d.stepHeight !== 0.6 ? `\n        this.setMaxUpStep(${f1(d.stepHeight)});` : ''}
@@ -1577,7 +1580,7 @@ ${A.clientTick.guard}${keyMenus.map((m) => `        while (ModClientSetup.KEY_${
       const paramDecl = info.params.map((x) => `${paramTypeInfo(x.type).java} ${paramVar(x.name)}`);
       const params = ['ModContext ctx', ...paramDecl].join(', ');
       const args = ['ctx', ...info.params.map((x) => paramVar(x.name))].join(', ');
-      const doc = `    /** ${(c.data.label || c.name).replace(/\*\//g, '')} */
+      const doc = `    /** ${javaComment(c.data.label || c.name)} */
 `;
       if (c.data.mode === 'code') {
         // Mode DEVELOPER : le code de la carte remplace ses blocs
@@ -1683,7 +1686,7 @@ import ${A.imp.gameBus};
 `}${A.mainImports.map((i) => `import ${i};`).join('\n')}
 
 /**
- * ${p.name} v${p.version}
+ * ${cmt(p.name)} v${cmt(p.version)}
  * ${(p.description || '').replace(/\*\//g, '* /').split('\n').join('\n * ')}
  *
  * Généré par MC Mod Creator — ${fam.label}

@@ -226,6 +226,20 @@ export function registerBlocks() {
   Blockly.fieldRegistry.register('field_mc', FieldMc as any);
   Blockly.Extensions.register('mc_hat', function (this: any) { this.hat = 'cap'; });
   Blockly.common.defineBlocksWithJsonArray([...Object.values(EVENT_BLOCKS).flat(), ...ACTION_BLOCKS, ...CONDITION_BLOCKS]);
+  // « 📝 code non traduit » : partie d'une carte écrite en code sans équivalent en blocs (texte gardé tel quel)
+  (Blockly.Blocks as any).code_raw = {
+    init(this: any) {
+      this.appendDummyInput().appendField('📝 code').appendField(new Blockly.FieldLabelSerializable(''), 'PREVIEW');
+      this.setPreviousStatement(true);
+      this.setNextStatement(true);
+      this.setColour('#607d8b');
+      this.setTooltip(() => {
+        let text = '';
+        try { text = JSON.parse(this.data || '{}').text || ''; } catch { text = String(this.data || ''); }
+        return `Partie écrite en code, sans équivalent en blocs : elle reste exactement comme dans le code.\n\n${text}`;
+      });
+    },
+  };
 }
 
 /** Crée (ou met à jour) un bloc Blockly pour chaque carte personnalisée du projet

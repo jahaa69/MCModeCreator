@@ -37,9 +37,11 @@ export const SYNTAX: { title: string; level: DocLevel; java: string; js: string;
   { title: 'Et / ou / non', level: 2, java: 'if (isPlayer(target) && !isSneaking(target)) { … }', js: 'if (isPlayer(target) && !isSneaking(target)) { … }', py: 'if isPlayer(target) and not isSneaking(target):\n    …' },
   { title: 'Répéter N fois', kw: 'boucle for range compteur', level: 2, java: 'for (int i = 0; i < 5; i++) {\n    particles(player, "minecraft:heart");\n}', js: 'for (let i = 0; i < 5; i++) {\n  particles(player, "minecraft:heart");\n}', py: 'for i in range(5):\n    particles(player, "minecraft:heart")' },
   { title: 'Pour chaque entité autour', kw: 'boucle for liste autour proche', level: 2, java: 'for (Entity e : entitiesNear("minecraft:zombie", 8)) {\n    damage(e, 4);\n}', js: 'for (const e of entitiesNear("minecraft:zombie", 8)) {\n  damage(e, 4);\n}', py: 'for e in entitiesNear("minecraft:zombie", 8):\n    damage(e, 4)' },
-  { title: 'Tant que', kw: 'boucle while', level: 2, java: 'int n = 3;\nwhile (n > 0) {\n    n--;\n}', js: 'let n = 3;\nwhile (n > 0) {\n  n--;\n}', py: 'n = 3\nwhile n > 0:\n    n -= 1', note: 'Attention aux boucles sans fin : le jeu se bloquerait.' },
+  { title: 'Tant que', kw: 'boucle while', level: 2, java: 'int n = 3;\nwhile (n > 0) {\n    n--;\n}', js: 'let n = 3;\nwhile (n > 0) {\n  n--;\n}', py: 'n = 3\nwhile n > 0:\n    n -= 1', note: 'En JavaScript et en Python, une boucle « tant que » s’arrête d’elle-même après 1000 tours (comme le bloc « répéter tant que ») : le jeu ne peut pas se bloquer. En Java libre, aucune protection : une boucle sans fin bloquerait le serveur.' },
   { title: 'Renvoyer un résultat', level: 2, java: 'return health(entity) < 5;', js: 'return health(entity) < 5;', py: 'return health(entity) < 5', note: 'Cartes condition (vrai/faux), valeur (nombre) et texte : terminez par « return ». Minuterie : « return false » l’arrête.' },
   { title: 'Déclarer sa propre fonction', kw: 'def function methode', level: 3, java: '// Java : pas de fonction dans une carte,\n// écrivez le code directement.', js: 'function bonus(x) {\n  return x * 10;\n}\nheal(player, bonus(2));', py: 'def bonus(x):\n    return x * 10\n\nheal(player, bonus(2))', note: 'Une fonction ne voit pas les paramètres de la carte : passez-les en argument.' },
+  { title: 'N’importe quel bloc en code : mc.…', kw: 'mc bloc blocs catalogue toutes fonctions meteo xp', level: 2, java: '// Java : pas de fonction mc. en Java,\n// utilisez les fonctions de la liste.', js: 'mc.giveXp(5, player);\nmc.setWeather("rain");', py: 'mc.giveXp(5, player)\nmc.setWeather("rain")', note: 'Chaque bloc existe aussi en code : mc.nomDuBloc(…), avec les réglages du bloc dans le même ordre. Tapez « mc. » puis Ctrl+Espace pour voir la liste. Le résultat est exactement celui du bloc.' },
+  { title: 'Bloc « faire… » (pour chaque joueur, attendre…)', kw: 'mc forEachPlayer with pour chaque boucle attendre', level: 3, java: '// Java : pas de fonction mc. en Java,\n// utilisez for (Player p : allPlayers()) { … }', js: 'mc.forEachPlayer(() => {\n  heal(entity, 4);\n});', py: 'with mc.forEachPlayer():\n    heal(entity, 4)', note: 'Comme avec les blocs, « entity » désigne ici le joueur (ou l’entité) de la boucle. En Python, ces blocs s’écrivent avec « with » et les actions en dessous, décalées.' },
   { title: 'Plus tard (en ticks : 20 = 1 seconde)', kw: 'attendre delai temps later lambda', level: 3, java: 'later(40, () -> broadcast("2 secondes après"));', js: 'later(40, () => broadcast("2 secondes après"));', py: 'later(40, lambda: broadcast("2 secondes après"))', note: 'Une variable modifiée après ne peut pas être utilisée dans later : copiez-la d’abord.' },
 ];
 
@@ -87,6 +89,11 @@ function buildCategories(): Category[] {
             <tr><td>⏱️ Minuterie</td><td>Répété à intervalle ; {C(lang, 'return false;', 'return false;', 'return False')} l’arrête.</td></tr>
             <tr><td>📣 Événement</td><td>S’exécute quand la carte est déclenchée, puis lance toutes les réactions « 📣 quand … ».</td></tr>
           </tbody></table>
+        </> },
+        { id: 'bridge', title: 'Voir son code en blocs (et l’inverse)', level: 1, keywords: 'blocs low-code no-code conversion traduire vue cote a cote', body: () => <>
+          <p>En JavaScript et en Python, l’onglet du code a trois vues : <b>Code</b>, <b>Blocs</b> et <b>Les deux</b> (côte à côte). C’est le même programme : modifiez les blocs, le code change ; modifiez le code, les blocs changent.</p>
+          <p>Ce qui n’a pas d’équivalent en blocs (une fonction à vous, une boucle « for … of »…) apparaît en <b>bloc gris 📝</b> : il reste exactement comme vous l’avez écrit, commentaires compris.</p>
+          <p>Dans l’autre sens : sur une carte faite avec des blocs, le panneau de droite montre le code en Java, JavaScript ou Python, et « Continuer cette carte en … » la passe en code.</p>
         </> },
       ],
     },

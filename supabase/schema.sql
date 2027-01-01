@@ -14,7 +14,7 @@ create table if not exists public.mods (
   mod_id          text not null,
   description     text default '',
   mc_version      text not null,
-  loader          text not null check (loader in ('forge', 'neoforge')),
+  loader          text not null check (loader in ('forge', 'neoforge', 'fabric')),
   version         text not null,
   tags            text[] default '{}',
   icon            text,

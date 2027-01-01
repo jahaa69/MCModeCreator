@@ -14,13 +14,13 @@ type Tok = { t: 'name' | 'num' | 'str' | 'fstr' | 'op' | 'nl' | 'indent' | 'dede
 
 class PyError extends Error { constructor(public line: number, public col: number, msg: string) { super(msg); } }
 
-const KEYWORDS = new Set(['if', 'elif', 'else', 'while', 'for', 'in', 'not', 'and', 'or', 'def', 'return', 'break', 'continue', 'pass', 'True', 'False', 'None', 'lambda', 'is']);
+const KEYWORDS = new Set(['if', 'elif', 'else', 'while', 'for', 'in', 'not', 'and', 'or', 'def', 'return', 'break', 'continue', 'pass', 'True', 'False', 'None', 'lambda', 'is', 'with']);
 const UNSUPPORTED: Record<string, string> = {
   class: 'Les classes ne sont pas prises en charge dans une carte',
   import: '« import » n’est pas nécessaire : toutes les fonctions de l’API sont déjà disponibles',
   from: '« from … import » n’est pas nécessaire : toutes les fonctions de l’API sont déjà disponibles',
   try: 'try / except n’est pas pris en charge (les erreurs sont déjà attrapées par la carte)',
-  with: '« with » n’est pas pris en charge', global: '« global » n’est pas pris en charge : utilisez les variables du gestionnaire (setNumber…)',
+  global: '« global » n’est pas pris en charge : utilisez les variables du gestionnaire (setNumber…)',
   nonlocal: '« nonlocal » n’est pas pris en charge', yield: '« yield » n’est pas pris en charge', async: '« async » n’est pas pris en charge',
   await: '« await » n’est pas pris en charge', del: '« del » n’est pas pris en charge', assert: '« assert » n’est pas pris en charge',
   raise: '« raise » n’est pas pris en charge', match: 'match / case n’est pas pris en charge : utilisez if / elif',
@@ -121,6 +121,27 @@ export function parsePython(code: string, known: string[] = []): any {
   const blockNode = (t: Tok, body: any[]) => node('BlockStatement', t, { body });
 
   function statement(): any {
+    const s = statementInner();
+    // dernière ligne de l'instruction (conversion code -> blocs : le code non traduit est gardé tel quel)
+    if (s && typeof s === 'object') {
+      let k = p - 1;
+      while (k > 0 && ['nl', 'indent', 'dedent', 'eof'].includes(toks[k].t)) k--;
+      s.endLine = toks[Math.max(0, k)].line;
+    }
+    return s;
+  }
+
+  // with mc.forEachPlayer(): … → appel d'un bloc « faire… » (le corps devient son dernier paramètre)
+  function withStmt(): any {
+    const t = next();
+    const call = expr();
+    if (call.type !== 'CallExpression' || call.callee.type !== 'MemberExpression' || call.callee.object.name !== 'mc') err(t, '« with » s’utilise seulement avec les blocs « faire… » : with mc.forEachPlayer():');
+    const body = blockNode(t, block());
+    call.arguments.push(node('ArrowFunctionExpression', t, { params: [], body, expression: false }));
+    return node('ExpressionStatement', t, { expression: call });
+  }
+
+  function statementInner(): any {
     const t = peek();
     if (t.t === 'indent') err(t, 'Indentation inattendue : cette ligne est trop décalée vers la droite');
     if (t.t === 'name' && UNSUPPORTED[t.v]) err(t, UNSUPPORTED[t.v]);
@@ -128,6 +149,7 @@ export function parsePython(code: string, known: string[] = []): any {
     if (is('while')) { next(); const test = expr(); return node('WhileStatement', t, { test, body: blockNode(t, block()) }); }
     if (is('for')) return forStmt();
     if (is('def')) return defStmt();
+    if (is('with')) return withStmt();
     const s = simple();
     return s;
   }
@@ -313,7 +335,9 @@ export function parsePython(code: string, known: string[] = []): any {
         const t = next();
         const name = next();
         if (name.t !== 'name') err(name, 'Nom de méthode attendu après « . »');
-        e = member(e, PY_METHODS[name.v] ?? name.v, name);
+        // module math (math.sqrt, math.floor…) = Math de JavaScript
+        if (e.type === 'Identifier' && e.name === 'math' && !assigned.has('math')) e = id('Math', t);
+        e = member(e, e.type === 'Identifier' && e.name === 'Math' ? name.v : PY_METHODS[name.v] ?? name.v, name);
       } else if (is('[')) {
         err(peek(), 'Les crochets [ … ] (listes, index) ne sont pas encore pris en charge');
       } else return e;

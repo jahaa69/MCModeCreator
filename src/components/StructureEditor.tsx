@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Structure3D from './Structure3D';
 import { ChevronDown, ChevronUp, Eraser, Layers, PaintBucket, Copy, Trash2, Ban } from 'lucide-react';
 import type { ModProject, StructureData } from '../types';
 import { NumberInput, Field } from './ui';
@@ -75,6 +76,7 @@ export default function StructureEditor({ data, onChange, project }: { data: Str
   const modColors = useModColors(project);
   const iso = useRef<HTMLCanvasElement>(null);
   const [rot, setRot] = useState(0);
+  const [no3d, setNo3d] = useState(false);
   const { sizeX, sizeY, sizeZ, voxels } = data;
   const cell = Math.max(14, Math.min(34, Math.floor(420 / Math.max(sizeX, sizeZ))));
   const lootChests = project.elements.filter((e) => e.type === 'loot').flatMap((e) => [
@@ -101,16 +103,21 @@ export default function StructureEditor({ data, onChange, project }: { data: Str
     }
     onChange({ voxels: next });
   };
+  const colorFn = useCallback((id: string) => colorOf(id, modColors), [modColors]);
+  const texMap = useMemo(() => Object.fromEntries(modBlocks.map((b) => [b.id, b.texture])), [project]);
   const count = useMemo(() => Object.values(voxels).filter((v) => v !== AIR).length, [voxels]);
 
-  // Aperçu isométrique
+  // Aperçu isométrique 2D (secours si WebGL indisponible) : l'échelle est calculée pour que toute la
+  // zone X×Y×Z tienne dans le canvas, quelle que soit la taille de la structure.
   useEffect(() => {
     const cv = iso.current;
-    if (!cv) return;
+    if (!cv || !no3d) return;
     const ctx = cv.getContext('2d')!;
     ctx.clearRect(0, 0, cv.width, cv.height);
-    const s = Math.max(5, Math.min(16, Math.floor(300 / (sizeX + sizeZ + sizeY))));
-    const ox = cv.width / 2, oy = cv.height - 30;
+    const [rx, rz] = rot % 2 ? [sizeZ, sizeX] : [sizeX, sizeZ];
+    const spanW = rx + rz + 2, spanH = (rx + rz) / 2 + sizeY + 1;
+    const s = Math.max(1, Math.min((cv.width - 16) / spanW, (cv.height - 16) / spanH));
+    const ox = cv.width / 2 + (rz - rx) * s / 2, oy = cv.height / 2 - ((rx + rz) / 2 + 1 - sizeY) * s / 2;
     const list = Object.entries(voxels)
       .filter(([, id]) => id !== AIR)
       .map(([k, id]) => { let [x, y, z] = k.split(',').map(Number); for (let i = 0; i < rot; i++) [x, z] = [sizeZ - 1 - z, x]; return { x, y, z, id }; })
@@ -118,14 +125,14 @@ export default function StructureEditor({ data, onChange, project }: { data: Str
       .sort((a, b) => a.x + a.z - (b.x + b.z) || a.y - b.y);
     const shadeColor = (c: string, f: number) => `color-mix(in srgb, ${c} ${Math.round(f * 100)}%, black)`;
     for (const v of list) {
-      const px = ox + (v.x - v.z) * s, py = oy + (v.x + v.z) * s / 2 - v.y * s - (sizeX + sizeZ) * s / 2 + s * 2;
+      const px = ox + (v.x - v.z) * s, py = oy + (v.x + v.z) * s / 2 - v.y * s;
       const c = colorOf(v.id, modColors);
       const poly = (pts: number[][], fill: string) => { ctx.beginPath(); pts.forEach(([a, b], i) => (i ? ctx.lineTo(a, b) : ctx.moveTo(a, b))); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); };
       poly([[px, py - s], [px + s, py - s / 2], [px, py], [px - s, py - s / 2]], c);
       poly([[px - s, py - s / 2], [px, py], [px, py + s], [px - s, py + s / 2]], shadeColor(c, 0.75));
       poly([[px + s, py - s / 2], [px, py], [px, py + s], [px + s, py + s / 2]], shadeColor(c, 0.55));
     }
-  }, [voxels, sizeX, sizeY, sizeZ, modColors, rot]);
+  }, [voxels, sizeX, sizeY, sizeZ, modColors, rot, no3d]);
 
   return (
     <div className="structure-editor">
@@ -149,6 +156,7 @@ export default function StructureEditor({ data, onChange, project }: { data: Str
           <button className="icon-btn" onClick={() => layerOp('copy')} title="Copier la couche du dessous" disabled={layer === 0}><Copy size={16} /></button>
           <button className="icon-btn" onClick={() => layerOp('clear')} title="Vider la couche"><Trash2 size={16} /></button>
         </div>
+        <div className="se-grid-wrap">
         <div
           className="se-grid"
           style={{ gridTemplateColumns: `repeat(${sizeX}, ${cell}px)`, gridTemplateRows: `repeat(${sizeZ}, ${cell}px)` }}
@@ -175,6 +183,7 @@ export default function StructureEditor({ data, onChange, project }: { data: Str
             }),
           )}
         </div>
+        </div>
         <p className="muted small">Cliquez-glissez pour peindre. Les cases vides gardent le terrain naturel ; « vide forcé » le creuse. {count} blocs.</p>
       </div>
       <div className="se-right">
@@ -196,10 +205,17 @@ export default function StructureEditor({ data, onChange, project }: { data: Str
             </button>
           ))}
         </div>
-        <div className="se-iso">
-          <canvas ref={iso} width={360} height={300} onClick={() => setRot((rot + 1) % 4)} title="Cliquez pour tourner" />
-          <span className="muted small">Aperçu 3D — cliquez pour tourner</span>
-        </div>
+        {!no3d ? (
+          <div className="se-3d">
+            <Structure3D voxels={voxels} sizeX={sizeX} sizeY={sizeY} sizeZ={sizeZ} layer={layer} colorOf={colorFn} textures={texMap} onUnavailable={() => setNo3d(true)} />
+            <span className="muted small">Aperçu 3D — glisser pour tourner, molette pour zoomer. La couche en cours est surlignée en vert.</span>
+          </div>
+        ) : (
+          <div className="se-iso">
+            <canvas ref={iso} width={360} height={300} onClick={() => setRot((rot + 1) % 4)} title="Cliquez pour tourner" />
+            <span className="muted small">Aperçu simplifié (3D indisponible sur cet ordinateur) — cliquez pour tourner</span>
+          </div>
+        )}
       </div>
     </div>
   );

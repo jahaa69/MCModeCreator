@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Home as HomeIcon, Boxes, Library, Store, GraduationCap, Settings, Terminal, X, Trash2, Loader2 } from 'lucide-react';
-import { useStore, type Page } from './store';
+import { flushBeforeClose, useStore, type Page } from './store';
 import Home from './pages/Home';
 import ProjectEditor from './pages/ProjectEditor';
 import LibraryPage from './pages/Library';
@@ -23,6 +23,19 @@ export default function App() {
   const { page, go, init, current, consoleOpen, setConsole, toasts, busy, progress, logs, tutorial, setTutorial } = useStore();
   const tuto = TUTORIALS.find((t) => t.id === tutorial?.id);
   useEffect(() => { init(); }, []);
+  // Fermeture de la fenêtre pendant qu'une modification attend d'être enregistrée : on l'enregistre puis on ferme
+  useEffect(() => {
+    let closing = false;
+    const onClose = (e: BeforeUnloadEvent) => {
+      if (closing || !useStore.getState().dirty) return;
+      e.preventDefault();
+      e.returnValue = false;
+      closing = true;
+      flushBeforeClose().finally(() => window.close());
+    };
+    window.addEventListener('beforeunload', onClose);
+    return () => window.removeEventListener('beforeunload', onClose);
+  }, []);
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (e.ctrlKey && e.key === 's') { e.preventDefault(); useStore.getState().saveCurrent(); useStore.getState().toast('Enregistré', 'success'); }

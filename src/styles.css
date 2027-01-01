@@ -269,6 +269,37 @@ button.preset-card:hover { border-color: var(--accent); }
 .se-block { display: flex; align-items: center; gap: 7px; text-align: left; background: #191c24; border: 1px solid var(--line); border-radius: 7px; padding: 4px 7px; font-size: 12px; }
 .se-block.active { border-color: var(--accent); background: #5fbf4a1f; }
 .sw { width: 18px; height: 18px; border-radius: 3px; border: 1px solid #0007; flex-shrink: 0; }
+.se-grid-wrap { max-width: min(100%, 720px); max-height: 560px; overflow: auto; }
+.se-right { min-width: 0; flex: 1 1 340px; }
+.se-3d { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.viewer3d { position: relative; width: 100%; min-width: 260px; height: 340px; background: radial-gradient(circle, #232838, #15171d); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.viewer3d-canvas { position: absolute; inset: 0; cursor: grab; }
+.viewer3d-canvas:active { cursor: grabbing; }
+.viewer3d-tools { position: absolute; top: 6px; right: 6px; display: flex; gap: 3px; background: #0f1116cc; border: 1px solid var(--line); border-radius: 8px; padding: 3px; }
+.viewer3d-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.pe-views { display: flex; gap: 4px; }
+.bridge { display: flex; flex-direction: column; gap: 8px; height: 100%; min-height: 0; }
+.bridge-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.bridge-bar .grow { flex: 1; }
+.bridge-bar .chip svg, .bridge-bar span svg { vertical-align: -2px; }
+.bridge-views { display: flex; gap: 4px; }
+.bridge-main { flex: 1; min-height: 0; display: flex; gap: 10px; }
+.bridge-code, .bridge-blocks { flex: 1 1 0; min-width: 0; min-height: 520px; display: flex; flex-direction: column; }
+.bridge-code > * { flex: 1; }
+.bridge-blocks > * { flex: 1; min-height: 520px; }
+@media (max-width: 1100px) { .bridge.view-both .bridge-main { flex-direction: column; } }
+.bridge-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.skin3d { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-start; flex: 1 1 360px; min-width: 0; }
+.skin3d .viewer3d { flex: 1 1 300px; height: 384px; }
+.skin3d.big .viewer3d { height: 520px; }
+.skin3d-side { display: flex; flex-direction: column; gap: 8px; width: 230px; }
+.skin3d-parts { display: flex; flex-direction: column; gap: 2px; }
+.skin3d-part { display: flex; align-items: center; gap: 4px; }
+.skin3d-part.off .skin3d-name { opacity: .45; text-decoration: line-through; }
+.skin3d-name { background: none; border: 0; color: inherit; text-align: left; padding: 2px 4px; border-radius: 5px; font-size: 13px; cursor: pointer; }
+.skin3d-name:hover { background: #ffffff12; }
+.skin3d-layer { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line); padding-top: 6px; }
+.skin3d-fail { padding: 12px; border: 1px dashed var(--line); border-radius: 9px; max-width: 360px; }
 .se-iso { background: radial-gradient(circle, #232838, #15171d); border: 1px solid var(--line); border-radius: 10px; display: flex; flex-direction: column; align-items: center; padding: 6px; cursor: pointer; }
 
 /* menu designer */

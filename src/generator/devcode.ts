@@ -1,6 +1,7 @@
 // Mode DEVELOPER : classe Java ModScript (API simple générée depuis src/catalog/devapi.ts) et
 // classe par carte en code (le code de l'utilisateur devient le corps de sa méthode run()).
 import { DEV_FUNCTIONS, DEV_VARIABLES } from '../catalog/devapi';
+import { javaComment } from './javaText';
 import type { CardData, ModVariable } from '../types';
 import { cardKindInfo, paramTypeInfo } from '../lib/cards';
 import { initialJava, varKey } from '../lib/variables';
@@ -137,7 +138,7 @@ export function cardCodeJava(reg: string, name: string, d: CardData, method: str
     code = errors.length ? '// (code non traduit : corrigez les erreurs signalées dans l’éditeur)' : r.java;
     methods = errors.length ? '' : r.methods;
   } else code = code.replace(/\*\//g, '* /');
-  const classJava = `    /** Carte « ${name.replace(/\*\//g, '')} » écrite en Java (mode DEVELOPER) */
+  const classJava = `    /** Carte « ${javaComment(name)} » écrite en Java (mode DEVELOPER) */
     static final class ${cls} extends ModScript {
         ${cls}(ModContext ctx) {
             super(ctx);

@@ -5,6 +5,7 @@ import { defaultData, uid } from './lib/defaults';
 import { FAMILIES } from './lib/versions';
 import { toRegistryName } from './generator';
 import { animateFromCanvas, generateAnimatedTexture, generateMachineFront, generateMobTexture, generateTexture, type AnimKind, type TextureStyle } from './lib/textures';
+import { sanitizeProject } from './lib/projectSafety';
 
 export type Page = 'home' | 'editor' | 'library' | 'store' | 'tutorials' | 'settings';
 export interface LogLine { line: string; level: string; at: number }
@@ -70,6 +71,18 @@ export function presetTexture(preset: Preset): string | undefined {
 }
 
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
+/** Enregistre tout de suite le projet ouvert s'il a des modifications pas encore enregistrées */
+function flushPending(get: () => { current: ModProject | null; dirty: boolean; saveCurrent: () => Promise<void> }): Promise<void> {
+  clearTimeout(saveTimer);
+  saveTimer = undefined;
+  const { current, dirty } = get();
+  if (!current || !dirty) return Promise.resolve();
+  const snapshot = current;
+  useStore.setState({ projects: [snapshot, ...useStore.getState().projects.filter((x) => x.id !== snapshot.id)], dirty: false });
+  return (isDesktop ? api.saveProject(snapshot) : Promise.resolve(void memoryStore.set(snapshot.id, snapshot))).then(() => undefined);
+}
+/** Avant de fermer l'application : enregistrer ce qui ne l'est pas encore */
+export const flushBeforeClose = () => flushPending(useStore.getState);
 
 export const useStore = create<State>((set, get) => ({
   page: 'home',
@@ -111,6 +124,7 @@ export const useStore = create<State>((set, get) => ({
   },
 
   createProject: (partial) => {
+    flushPending(get);
     const fam = FAMILIES[0];
     const modId = partial.modId || toRegistryName(partial.name || 'mon_mod');
     const p: ModProject = {
@@ -123,6 +137,9 @@ export const useStore = create<State>((set, get) => ({
     return p;
   },
   openProject: (id) => {
+    // modification en attente d'enregistrement sur le projet quitté : on l'enregistre maintenant
+    // (avant : l'enregistrement différé enregistrait le NOUVEAU projet et la modification était perdue)
+    flushPending(get);
     const p = get().projects.find((x) => x.id === id);
     if (p) set({ current: structuredClone(p), selectedElementId: p.elements[0]?.id ?? null, page: 'editor', dirty: false });
   },
@@ -145,7 +162,10 @@ export const useStore = create<State>((set, get) => ({
     set({ projects: get().projects.filter((p) => p.id !== id), current: get().current?.id === id ? null : get().current });
   },
   importProject: async (p, asCopy = true) => {
-    const copy: ModProject = { ...structuredClone(p), id: asCopy ? uid() : p.id, updatedAt: Date.now() };
+    // projet venu de l'extérieur : forme et images vérifiées ; un identifiant déjà utilisé n'écrase jamais un projet existant
+    const clean = sanitizeProject(p);
+    const taken = get().projects.some((x) => x.id === clean.id);
+    const copy: ModProject = { ...clean, id: asCopy || taken || !clean.id ? uid() : clean.id, updatedAt: Date.now() };
     if (isDesktop) await api.saveProject(copy);
     set({ projects: [copy, ...get().projects.filter((x) => x.id !== copy.id)] });
     return copy;

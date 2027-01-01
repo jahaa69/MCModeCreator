@@ -3,6 +3,8 @@ import { Brush, Eraser, PaintBucket, Pipette, Undo2, Redo2, FlipHorizontal, Uplo
 import { boxFaces, generateMobTexture, generateTexture, MOB_UV, TEXTURE_STYLES, hexToRgb, rgbToHex, type TextureStyle } from '../lib/textures';
 import { api, isDesktop } from '../api';
 import { Btn } from './ui';
+import MobSkin3D, { type LiveTexture } from './MobSkin3D';
+import type { FaceRect } from '../lib/three/mobModel';
 
 type Tool = 'pen' | 'eraser' | 'fill' | 'pick';
 const PALETTE = ['#000000', '#3c3c3c', '#7d7d7d', '#bcbcbc', '#ffffff', '#5d4037', '#8d6e63', '#c8834a', '#e53950', '#ff7043', '#ffca28', '#fff176', '#66bb6a', '#2e7d32', '#26c6da', '#3f76e4', '#7c4dff', '#ab47bc', '#f48fb1', '#ffd5b0'];
@@ -15,9 +17,13 @@ interface Props {
   kind: 'block' | 'item' | 'mob';
   mobModel?: string;
   preview?: 'cube' | 'flat';
+  /** créature : changer la forme du corps depuis l'aperçu 3D */
+  onModelChange?: (model: string) => void;
 }
 
-export default function PixelEditor({ value, onChange, width = 16, height = 16, kind, mobModel, preview = 'flat' }: Props) {
+type View = 'flat' | '3d' | 'both';
+
+export default function PixelEditor({ value, onChange, width = 16, height = 16, kind, mobModel, preview = 'flat', onModelChange }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const data = useRef<ImageData | null>(null);
   const undo = useRef<ImageData[]>([]);
@@ -34,7 +40,13 @@ export default function PixelEditor({ value, onChange, width = 16, height = 16, 
   const [hover, setHover] = useState<string>('');
   const [, force] = useState(0);
   const W = width, H = height;
-  const zoom = Math.floor(Math.min(448 / W, 448 / H));
+  const [view, setView] = useState<View>('both');
+  const show3d = kind === 'mob' && view !== 'flat';
+  const showFlat = kind !== 'mob' || view !== '3d';
+  const zoom = Math.max(1, Math.floor(Math.min((show3d ? 384 : 448) / W, (show3d ? 384 : 448) / H)));
+  // canvas de travail partagé avec l'aperçu 3D (même image, mise à jour à chaque coup de pinceau)
+  const live = useRef<LiveTexture | null>(null);
+  if (!live.current) { const c = document.createElement('canvas'); c.width = W; c.height = H; live.current = { canvas: c, listeners: new Set() }; }
   const uv = kind === 'mob' ? MOB_UV[mobModel || 'pig'] : null;
 
   // Chargement de l'image
@@ -54,7 +66,14 @@ export default function PixelEditor({ value, onChange, width = 16, height = 16, 
   }, [value, W, H]);
 
   function render() {
-    const cv = canvasRef.current, d = data.current;
+    const d = data.current;
+    if (d && live.current) {
+      const lc = live.current.canvas;
+      if (lc.width !== W || lc.height !== H) { lc.width = W; lc.height = H; }
+      lc.getContext('2d')!.putImageData(d, 0, 0);
+      live.current.listeners.forEach((f) => f());
+    }
+    const cv = canvasRef.current;
     if (!cv || !d) return;
     const ctx = cv.getContext('2d')!;
     ctx.imageSmoothingEnabled = false;
@@ -63,10 +82,7 @@ export default function PixelEditor({ value, onChange, width = 16, height = 16, 
       ctx.fillStyle = (x + y) % 2 ? '#3a3f4b' : '#2d313b';
       ctx.fillRect(x * zoom, y * zoom, zoom, zoom);
     }
-    const tmp = document.createElement('canvas');
-    tmp.width = W; tmp.height = H;
-    tmp.getContext('2d')!.putImageData(d, 0, 0);
-    ctx.drawImage(tmp, 0, 0, W * zoom, H * zoom);
+    ctx.drawImage(live.current!.canvas, 0, 0, W * zoom, H * zoom);
     if (uv && showUv) {
       ctx.lineWidth = 1;
       uv.boxes.forEach((b, i) => {
@@ -106,7 +122,8 @@ export default function PixelEditor({ value, onChange, width = 16, height = 16, 
     onChange(c.toDataURL('image/png'));
   };
 
-  const apply = (x: number, y: number) => {
+  /** rect : limite le pot de peinture à une face (peinture 3D) ; from3d : la symétrie est gérée par la 3D */
+  const apply = (x: number, y: number, rect?: FaceRect, from3d = false) => {
     const [r, g, b] = hexToRgb(color);
     const paint = (px: number) => {
       if (tool === 'pen') setPx(px, y, [r, g, b, 255]);
@@ -121,6 +138,7 @@ export default function PixelEditor({ value, onChange, width = 16, height = 16, 
       while (stack.length) {
         const [cx, cy] = stack.pop()!;
         if (cx < 0 || cy < 0 || cx >= W || cy >= H || seen.has(cy * W + cx)) continue;
+        if (rect && (cx < rect.x || cy < rect.y || cx >= rect.x + rect.w || cy >= rect.y + rect.h)) continue;
         seen.add(cy * W + cx);
         if (getPx(cx, cy).join(',') !== target) continue;
         setPx(cx, cy, [r, g, b, 255]);
@@ -128,7 +146,7 @@ export default function PixelEditor({ value, onChange, width = 16, height = 16, 
       }
     } else {
       paint(x);
-      if (mirror) paint(W - 1 - x);
+      if (mirror && !from3d && kind !== 'mob') paint(W - 1 - x);
     }
     render();
   };
@@ -144,7 +162,10 @@ export default function PixelEditor({ value, onChange, width = 16, height = 16, 
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
+      // pas de raccourci pendant la saisie (champs, zones de texte, menus, éditeur de code)
+      const el = e.target as HTMLElement | null;
+      if (el && (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) || el.isContentEditable || el.closest?.('.monaco-editor, .blocklyWidgetDiv'))) return;
+      if (e.altKey || e.metaKey || (!e.ctrlKey && e.shiftKey)) return;
       if (e.ctrlKey && e.key === 'z') { e.preventDefault(); doUndo(); }
       if (e.ctrlKey && e.key === 'y') { e.preventDefault(); doRedo(); }
       if (e.key === 'b') setTool('pen');
@@ -181,7 +202,7 @@ export default function PixelEditor({ value, onChange, width = 16, height = 16, 
           <button key={t.id} className={`icon-btn ${tool === t.id ? 'active' : ''}`} title={t.label} onClick={() => setTool(t.id)}>{t.icon}</button>
         ))}
         <span className="sep" />
-        <button className={`icon-btn ${mirror ? 'active' : ''}`} title="Symétrie horizontale" onClick={() => setMirror(!mirror)}><FlipHorizontal size={17} /></button>
+        <button className={`icon-btn ${mirror ? 'active' : ''}`} title={kind === 'mob' ? 'Symétrie gauche / droite (sur le modèle 3D)' : 'Symétrie horizontale'} onClick={() => setMirror(!mirror)}><FlipHorizontal size={17} /></button>
         <button className={`icon-btn ${grid ? 'active' : ''}`} title="Grille" onClick={() => setGrid(!grid)}><Grid3x3 size={17} /></button>
         {uv && <button className={`icon-btn ${showUv ? 'active' : ''}`} title="Afficher le patron (où va chaque partie du corps)" onClick={() => setShowUv(!showUv)}>UV</button>}
         <span className="sep" />
@@ -191,10 +212,20 @@ export default function PixelEditor({ value, onChange, width = 16, height = 16, 
         <span className="sep" />
         <button className="icon-btn" title="Importer un PNG" onClick={importPng}><Upload size={17} /></button>
         <button className="icon-btn" title="Exporter en PNG" onClick={exportPng}><Download size={17} /></button>
+        {kind === 'mob' && (
+          <>
+            <span className="sep" />
+            <div className="pe-views" role="group" aria-label="Vue">
+              {([['flat', 'À plat'], ['3d', 'Sur le modèle 3D'], ['both', 'Les deux']] as const).map(([v, l]) => (
+                <button key={v} className={`chip ${view === v ? 'active' : ''}`} onClick={() => setView(v)}>{l}</button>
+              ))}
+            </div>
+          </>
+        )}
         <span className="pe-info">{W}×{H} {hover && `· ${hover}`}</span>
       </div>
       <div className="pe-main">
-        <canvas
+        {showFlat && <canvas
           ref={canvasRef}
           width={W * zoom}
           height={H * zoom}
@@ -209,7 +240,17 @@ export default function PixelEditor({ value, onChange, width = 16, height = 16, 
           }}
           onMouseUp={() => { if (drawing.current) { drawing.current = false; commit(); force((n) => n + 1); } }}
           onMouseLeave={() => { if (drawing.current) { drawing.current = false; commit(); } setHover(''); }}
-        />
+        />}
+        {show3d && (
+          <MobSkin3D key={`${mobModel}-${W}x${H}`}
+            model={mobModel || 'pig'} live={live.current!} tool={tool} mirror={mirror} big={view === '3d'}
+            onStrokeStart={() => snapshot()}
+            onPaint={(x, y, rect) => apply(x, y, rect, true)}
+            onStrokeEnd={() => { commit(); force((n) => n + 1); }}
+            onHover={setHover}
+            onModelChange={onModelChange}
+          />
+        )}
         <div className="pe-side">
           <div className="pe-current" style={{ background: color }} />
           <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="pe-colorpick" />
@@ -229,7 +270,7 @@ export default function PixelEditor({ value, onChange, width = 16, height = 16, 
               <Btn small kind="primary" onClick={regenerate} icon={<Wand2 size={14} />}>Générer</Btn>
             </div>
           </div>
-          <div className="pe-preview">
+          {!show3d && <div className="pe-preview">
             <div className="pe-gen-title">Aperçu</div>
             {preview === 'cube' && value ? (
               <div className="cube-wrap">
@@ -240,7 +281,7 @@ export default function PixelEditor({ value, onChange, width = 16, height = 16, 
                 </div>
               </div>
             ) : value ? <img src={value} className="pixelated pe-flat" alt="" /> : null}
-          </div>
+          </div>}
         </div>
       </div>
     </div>

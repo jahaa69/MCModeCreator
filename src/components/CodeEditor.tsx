@@ -27,6 +27,7 @@ import { devParamName } from '../generator/devcode';
 /** Contexte courant (projet + paramètres de la carte) lu par les fournisseurs Monaco, enregistrés une seule fois */
 const current: { project: ModProject | null; params: CardParam[] } = { project: null, params: [] };
 import { toJsExample, toPyExample, type DevLanguage } from '../catalog/devexamples';
+import { BLOCK_BY_CODE, mcHasBody, mcParams } from '../lib/codeblocks/mapping';
 export { toJsExample, toPyExample, type DevLanguage };
 
 let registered = false;
@@ -51,6 +52,24 @@ function registerLanguage(lang: DevLanguage) {
       const line = model.getLineContent(position.lineNumber).slice(0, position.column - 1);
       const word = model.getWordUntilPosition(position);
       const range = new monaco.Range(position.lineNumber, word.startColumn, position.lineNumber, word.endColumn);
+      // mc.… : tous les blocs du catalogue (JavaScript / Python)
+      if (lang !== 'java' && /\bmc\.\w*$/.test(line)) {
+        return {
+          suggestions: [...BLOCK_BY_CODE.values()].map((f) => {
+            const ps = mcParams(f).map((p) => p.name || p.field.toLowerCase());
+            const body = mcHasBody(f);
+            const insert = lang === 'python' && body ? `${f.code}(${ps.map((p, i) => `\${${i + 1}:${p}}`).join(', ')}):\n    \${0:pass}` : `${f.code}(${[...ps.map((p, i) => `\${${i + 1}:${p}}`), ...(body ? ['() => {\n\t$0\n}'] : [])].join(', ')})`;
+            return {
+              label: f.code, kind: monaco.languages.CompletionItemKind.Function, range,
+              detail: `bloc « ${f.label.replace(/%\d+/g, '…').replace(/\s+/g, ' ').trim()} »`,
+              documentation: { value: `${f.description}\n\n\`mc.${f.code}(${[...ps, ...(body ? ['() => { … }'] : [])].join(', ')})\`${lang === 'python' && body ? `\n\nEn Python : \`with mc.${f.code}(${ps.join(', ')}):\` puis les actions en dessous (indentées).` : ''}` },
+              insertText: insert, insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+              // Python : un bloc « faire… » s'écrit « with mc.xxx(…): » → on ajoute « with » s'il manque
+              ...(lang === 'python' && body && !/with\s+mc\.\w*$/.test(line) ? { additionalTextEdits: [{ range: new monaco.Range(position.lineNumber, line.search(/mc\.\w*$/) + 1, position.lineNumber, line.search(/mc\.\w*$/) + 1), text: 'with ' }] } : {}),
+            };
+          }),
+        };
+      }
       // Dans des guillemets : identifiants Minecraft (ou noms de variables) selon le paramètre de la fonction
       const quotes = (line.match(/"/g) || []).length;
       if (quotes % 2 === 1) {
@@ -190,6 +209,15 @@ export default function CodeEditor({ value, onChange, project, params, returns, 
     return () => { clearTimeout(timer); sub.dispose(); ed.getModel()?.dispose(); ed.dispose(); edRef.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Code changé ailleurs (vue blocs) : on remplace le texte en gardant l'historique (Ctrl+Z possible)
+  useEffect(() => {
+    const ed = edRef.current;
+    const model = ed?.getModel();
+    if (!ed || !model || model.getValue() === value) return;
+    ed.executeEdits('blocs', [{ range: model.getFullModelRange(), text: value }]);
+    ed.pushUndoStop();
+  }, [value]);
 
   /** Insère du texte à la place de la sélection (depuis le dictionnaire) */
   const insertCode = (e: DictEntry): string | void => {

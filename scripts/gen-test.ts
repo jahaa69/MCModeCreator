@@ -5,6 +5,11 @@ import { dirname, join } from 'path';
 import { BUILTIN_PRESETS } from '../src/lib/presets';
 import { generateProject, toRegistryName } from '../src/generator';
 import type { ModProject } from '../src/types';
+import { ACTIONS, CONDITIONS } from '../src/catalog';
+import { blocksToCode } from '../src/lib/codeblocks/convert';
+import { NOT_IN_CODE } from '../src/lib/codeblocks/mapping';
+import { setCardContext, setModId, setVariables } from '../src/generator/script';
+import { sampleBlock } from './codeblocks-samples';
 
 const [loader = 'neoforge', mc = '1.21.1', lv = '21.1.268', out = 'test-out'] = process.argv.slice(2);
 const seen = new Set<string>();
@@ -303,6 +308,24 @@ project.elements.push({
     B('act_message_text', { TARGET: 'player' }, { TEXT: v(B('card_call_py_texte')) }),
   )) })] } },
 } as any);
+// ---- UPDATE 0.3 (U5) : chaque bloc du catalogue écrit en code « mc.xxx(…) » (conversion blocs → code), JS et Python
+{
+  const vars = { number: 'vscore', text: 'vequipe', boolean: 'vfete', entity: 'vami' };
+  setVariables(project.variables); setCardContext([]); setModId(project.modId);
+  for (const lang of ['javascript', 'python'] as const) {
+    const parts: string[] = [];
+    for (const fn of [...ACTIONS, ...CONDITIONS]) {
+      if (NOT_IN_CODE.has(fn.id)) continue;
+      const blk = sampleBlock(fn.id, vars, 'panneau_de_controle');
+      if (blk) parts.push(blocksToCode(blk, lang, { variables: project.variables }).code);
+    }
+    codeCard('u5-' + lang, 'Tous les blocs ' + (lang === 'python' ? 'PY' : 'JS'), 'action', parts.join(''), { language: lang });
+  }
+  project.elements.push({
+    id: 'u5-usage', type: 'script', name: 'Tous les blocs en code', registryName: 'tous_blocs_code', data: { description: '' },
+    workspace: { blocks: { languageVersion: 0, blocks: [B('ev_player_jump', {}, { DO: v(seq(B('card_call_tous_les_blocs_js'), B('card_call_tous_les_blocs_py'))) })] } },
+  } as any);
+}
 if (process.env.MCM_BROKEN_JS) jsCard('j-broken', 'JS cassée', 'action', 'let n = 1;\nlater(10, () => { heal(entity, n); });\nn = 2;');
 if (process.env.MCM_BROKEN_CODE) codeCard('d-broken', 'Carte cassée', 'action', 'heal(entity, 4)\nsendMesage(player, "x");');
 

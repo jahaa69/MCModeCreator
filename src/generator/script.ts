@@ -6,6 +6,7 @@ import { getFunction, type JavaHelpers } from '../catalog';
 import { PARAM_MARK, paramTypeInfo, paramVar } from '../lib/cards';
 import type { CardKind, CardParam, ModVariable } from '../types';
 import { initialJava, varKey } from '../lib/variables';
+import { javaComment } from './javaText';
 
 export interface HatCode { type: string; fields: Record<string, any>; code: string }
 
@@ -118,6 +119,11 @@ function isNumberBlock(b: BlockJson | undefined): boolean {
 /** Texte Java d'une valeur branchée (nombre sans « .0 », oui/non, texte) */
 function asText(b: BlockJson | undefined): string {
   if (!b) return '""';
+  if (b.type === 'mcm_java') {
+    const t = b.fields?.JT;
+    const e = String(b.fields?.JAVA ?? '""');
+    return t === 'double' ? `ModActions.fmt(${e})` : t === 'boolean' ? `(${e} ? "oui" : "non")` : t === 'String' ? e : `String.valueOf(${e})`;
+  }
   if (isNumberBlock(b)) return `ModActions.fmt(${expr(b, '0.0')})`;
   const fn = getFunction(b.type);
   if (fn?.output === 'Boolean' || b.type.startsWith('logic_')) return `(${expr(b)} ? "oui" : "non")`;
@@ -143,10 +149,28 @@ const varName = (f: any) => {
   return varNames[id] ?? (typeof v === 'object' && v?.name) ?? String(id ?? 'x');
 };
 /** Outils passés aux gabarits Java du catalogue */
+/**
+ * Sécurité : un projet peut venir du store ou d'un fichier importé. Les champs « liste de choix » sont
+ * ramenés à une option connue avant d'entrer dans un gabarit Java (sinon un texte piégé dans un champ
+ * pourrait injecter du code Java dans le mod généré).
+ */
+export function safeFields(type: string, fields: Record<string, any> = {}): Record<string, any> {
+  const fn = getFunction(type);
+  if (!fn) return fields;
+  const out = { ...fields };
+  for (const p of fn.params) {
+    if ((p.type === 'enum' || p.type === 'who' || p.type === 'scope') && p.options?.length && p.field in out) {
+      const v = out[p.field];
+      if (!p.options.some((o) => o[1] === v) && markVar(v) === null) out[p.field] = p.default ?? p.options[0][1];
+    }
+  }
+  return out;
+}
+
 function helpers(b: BlockJson): JavaHelpers {
   const inp = (name: string) => b.inputs?.[name]?.block ?? b.inputs?.[name]?.shadow;
   return {
-    f: b.fields || {}, t: target(b), str: strP, n, int, dbl, flt, who, clean, scope: () => scope(b), inp, expr,
+    f: safeFields(b.type, b.fields), t: target(b), str: strP, n, int, dbl, flt, who, clean, scope: () => scope(b), inp, expr,
     num: (name: string, def = '0.0') => (inp(name) ? expr(inp(name), def) : def), ATTR_IDS, txt: (name: string) => asText(inp(name)),
   };
 }
@@ -182,6 +206,10 @@ function expr(b: BlockJson | undefined, def = 'false'): string {
   const fn = getFunction(b.type);
   if (fn?.java && fn.shape === 'output') return resolveMarks(fn.java(helpers(b)));
   switch (b.type) {
+    // Java déjà traduit depuis le code d'une carte (appel « mc.xxx(…) » : valeur branchée)
+    case 'mcm_java': return String(f.JAVA ?? def);
+    // « code non traduit » : n'existe que dans la vue blocs d'une carte en code (le code reste la référence)
+    case 'code_raw_expr': return `${def} /* code non traduit */`;
     case 'logic_boolean': return f.BOOL === 'TRUE' ? 'true' : 'false';
     case 'logic_negate': return `!(${expr(inp('BOOL'))})`;
     case 'logic_operation': return `(${expr(inp('A'))} ${f.OP === 'OR' ? '||' : '&&'} ${expr(inp('B'))})`;
@@ -264,6 +292,13 @@ function single(b: BlockJson, ind: string): string {
   const fn = getFunction(b.type);
   if (fn?.java && fn.shape !== 'output') return L(resolveMarks(fn.java(helpers(b))));
   switch (b.type) {
+    // Java déjà traduit depuis le code d'une carte (corps « faire… » d'un appel « mc.xxx(…) »)
+    case 'mcm_java_stmt': return String(f.JAVA ?? '').replace(/^(?=.)/gm, ind);
+    case 'code_raw': {
+      let text = String((b as any).data ?? '');
+      try { text = String(JSON.parse(text).text ?? ''); } catch { /* ancien format : texte brut */ }
+      return text.split('\n').map((l) => L(`// [code non traduit] ${javaComment(l)}`)).join('');
+    }
     case 'ctl_stop': return L(stopStatement());
     case 'ctl_wait': {
       lambdaDepth++;
@@ -357,6 +392,16 @@ ${loopWith('', `ctx.with(e${k}, ctx.entity)`, inp('DO'), ind + '    ', k).replac
     }
   }
 }
+
+/** Java d'un bloc seul (appel « mc.xxx(…) » dans le code d'une carte) : instruction(s) ou expression */
+export function blockJava(b: BlockJson): { java: string; isExpr: boolean } {
+  const fn = getFunction(b.type);
+  if (fn?.shape === 'output') return { java: expr(b, fn.output === 'Number' ? '0.0' : fn.output === 'String' ? '""' : 'false'), isExpr: true };
+  return { java: single(b, '').replace(/\n$/, ''), isExpr: false };
+}
+/** Variable du gestionnaire par son nom (le code désigne les variables par leur nom, les blocs par leur id) */
+export const variableByName = (name: string) => variables.find((v) => v.name === name) ?? variables.find((v) => v.name.toLowerCase() === String(name).toLowerCase());
+export const variableById = (id: string) => variables.find((v) => v.id === id);
 
 export function chain(b: BlockJson | undefined, ind = '        '): string {
   let out = '';

@@ -10,6 +10,7 @@ import { api, isDesktop } from '../api';
 import { getSupabase, jarUrl, listMods, getModProject, listRemotePresets, sharePreset, type RemoteMod } from '../lib/supabase';
 import { Badge, Btn, Empty, Tabs } from '../components/ui';
 import { CodeBadges, JavaWarning } from '../components/JavaWarning';
+import { cleanImages } from '../lib/projectSafety';
 import { CODE_KEYS, elementsCode, isCodeKey, projectCode, type CodeInfo } from '../lib/codeSafety';
 import type { ModProject } from '../types';
 
@@ -73,7 +74,7 @@ function Presets() {
   useEffect(() => { if (sb) listRemotePresets(sb).then(setRemote).catch(() => {}); }, []);
   const isCode = (p: Preset) => p.type === 'card' && p.element.data?.mode === 'code';
   const all = [...presets, ...BUILTIN_PRESETS, ...remote].filter((p) => filter === 'all' || (filter === 'code' ? isCode(p) : p.type === filter));
-  const fetchPreset = async (p: Preset) => { await api.savePreset({ ...p, id: 'user-' + p.remoteId, remoteId: undefined }); refreshPresets(); toast('Ajouté à mes préréglages', 'success'); };
+  const fetchPreset = async (p: Preset) => { const element = structuredClone(p.element); cleanImages(element); await api.savePreset({ ...p, element, id: 'user-' + p.remoteId, remoteId: undefined }); refreshPresets(); toast('Ajouté à mes préréglages', 'success'); };
   const thumbs = useMemo(() => Object.fromEntries(all.map((p) => [p.id, p.element.texture || (p.textureGen ? presetTexture(p) : undefined)])), [all.length, filter]);
   return (
     <>

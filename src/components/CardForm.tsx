@@ -43,7 +43,7 @@ function starterJs(d: CardData): string {
 }
 
 /** Réglages d'une carte personnalisée (son apparence, son type et ses paramètres) */
-export default function CardForm({ d, u }: { d: CardData; u: (p: Partial<CardData>) => void }) {
+export default function CardForm({ d, u, fromBlocks }: { d: CardData; u: (p: Partial<CardData>) => void; fromBlocks?: (lang: 'javascript' | 'python') => string | null }) {
   const kind = cardKindInfo(d.kind);
   const params = d.params || [];
   const setParam = (i: number, patch: Partial<CardParam>) => u({ params: params.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
@@ -81,7 +81,9 @@ export default function CardForm({ d, u }: { d: CardData; u: (p: Partial<CardDat
             const lang = m as 'java' | 'javascript' | 'python';
             // Nouveau langage : on propose un code de départ (sauf si le code actuel est déjà de ce langage)
             const keep = d.code && (d.language || 'java') === lang;
-            u({ mode: 'code', language: lang, code: keep ? d.code : lang === 'javascript' ? starterJs(d) : lang === 'python' ? starterPy(d) : starterCode(d) });
+            // depuis les blocs vers JavaScript / Python : le contenu des blocs est converti (s'il n'y a pas encore de code)
+            const converted = !keep && d.mode !== 'code' && lang !== 'java' ? fromBlocks?.(lang) : null;
+            u({ mode: 'code', language: lang, code: keep ? d.code : converted || (lang === 'javascript' ? starterJs(d) : lang === 'python' ? starterPy(d) : starterCode(d)) });
           }} options={[
             { value: 'blocks', label: 'Avec des blocs (NO-CODE)', emoji: '🧩' },
             { value: 'java', label: 'En Java (DEVELOPER)', emoji: '☕' },
@@ -94,7 +96,8 @@ export default function CardForm({ d, u }: { d: CardData; u: (p: Partial<CardDat
             Le contenu s’écrit dans l’onglet <b>Code ({d.language === 'javascript' ? 'JavaScript' : d.language === 'python' ? 'Python' : 'Java'})</b>, avec suggestions (Ctrl+Espace), aide au survol et vérification pendant la frappe.
             Vos blocs sont gardés : revenez à « Avec des blocs » pour les retrouver.
             {(d.language === 'javascript' || d.language === 'python') && ` Le ${d.language === 'python' ? 'Python' : 'JavaScript'} est traduit en Java par l’application : seules les fonctions de l’API sont utilisables (pas de listes [ ] ni ${d.language === 'python' ? 'de dictionnaires' : 'd’objets'} { }).`}
-            {' '}Changer de langage remplace le code par un exemple.
+            {' '}Changer de langage remplace le code par un exemple (depuis les blocs, le contenu des blocs est converti).
+            {(d.language === 'javascript' || d.language === 'python') && <> Dans l’onglet du code, « Blocs » et « Les deux » montrent le même programme en blocs ; toutes les fonctions des blocs s’écrivent aussi <code>mc.nomDuBloc(…)</code>.</>}
           </p>
         )}
         {d.kind === 'timer' && (

@@ -21,6 +21,8 @@ const DIRS = {
   jdks: () => path.join(DATA(), 'jdks'),
 };
 const SETTINGS_FILE = () => path.join(DATA(), 'settings.json');
+/** Mods installés dans .minecraft/mods par l'application (modId → fichiers) */
+const INSTALLED_FILE = () => path.join(DATA(), 'installed-mods.json');
 
 // Dossier de travail : un dossier dédié dans le profil, hors de « Documents »
 // (les antivirus y bloquent souvent Java, ce qui empêche Gradle de compiler).
@@ -210,14 +212,7 @@ async function copyDir(from, to, skip = () => false) {
   }
 }
 
-function setProps(text, values) {
-  let out = text;
-  for (const [k, v] of Object.entries(values)) {
-    const re = new RegExp(`^${k}=.*$`, 'm');
-    if (re.test(out)) out = out.replace(re, `${k}=${v}`);
-  }
-  return out;
-}
+const { setProps, MOD_ID_RE, inside } = require('./safety.cjs');
 
 async function projectDirFor(modId) {
   const s = await getSettings();
@@ -308,11 +303,19 @@ async function installModJar({ modId, loader, mcVersion, fabricApiVersion: apiFa
   let jars = [];
   try { jars = (await fsp.readdir(libs)).filter((f) => f.endsWith('.jar') && !/-(sources|javadoc|dev)\.jar$/.test(f)); } catch { /* aucun */ }
   if (!jars.length) throw new Error("Aucun .jar : cliquez d'abord sur « Compiler .jar ».");
+  if (!MOD_ID_RE.test(String(modId || ''))) throw new Error('Identifiant du mod invalide.');
   const mods = await ensureDir(path.join(minecraftDir(), 'mods'));
   const newest = (await Promise.all(jars.map(async (f) => ({ f, t: (await fsp.stat(path.join(libs, f))).mtimeMs })))).sort((a, b) => b.t - a.t)[0].f;
-  // retire les anciennes versions de ce mod
-  for (const old of (await fsp.readdir(mods)).filter((f) => f.startsWith(modId + '-') && f.endsWith('.jar'))) await fsp.rm(path.join(mods, old), { force: true });
+  // retire les anciennes versions de CE mod : uniquement les fichiers installés par l'application
+  // (avant : tout « <modid>-*.jar » était supprimé → un mod « create » effaçait le vrai mod Create du joueur)
+  const registry = await readJson(INSTALLED_FILE(), {});
+  for (const old of registry[modId] || []) {
+    const f = inside(mods, old);
+    if (f && old !== newest && old.endsWith('.jar')) await fsp.rm(f, { force: true });
+  }
   await fsp.copyFile(path.join(libs, newest), path.join(mods, newest));
+  registry[modId] = [newest];
+  await writeJson(INSTALLED_FILE(), registry);
   const copied = [newest];
   if (loader === 'fabric' && !(await fsp.readdir(mods)).some((f) => f.startsWith('fabric-api-'))) {
     const v = await fabricApiVersion(mcVersion, apiFallback || '0.116.19+1.21.1');
@@ -328,6 +331,7 @@ async function installModJar({ modId, loader, mcVersion, fabricApiVersion: apiFa
  * files: [{ path, content, encoding: 'utf8'|'base64'|'nbt' }]
  */
 async function exportProject({ meta, files }) {
+  if (!MOD_ID_RE.test(String(meta?.modId || ''))) throw new Error('Identifiant du mod invalide.');
   const dir = await projectDirFor(meta.modId);
   const markerFile = path.join(dir, '.mcmodcreator.json');
   const marker = await readJson(markerFile, null);
@@ -386,7 +390,9 @@ async function exportProject({ meta, files }) {
     await fsp.rm(path.join(dir, sub), { recursive: true, force: true });
   }
   for (const f of files) {
-    const target = path.join(dir, f.path);
+    // un fichier ne peut pas sortir du dossier du projet (« ../ »)
+    const target = inside(dir, String(f.path || ''));
+    if (!target || target === path.resolve(dir)) throw new Error(`Chemin de fichier refusé : ${f.path}`);
     await ensureDir(path.dirname(target));
     if (f.encoding === 'base64') await fsp.writeFile(target, Buffer.from(f.content, 'base64'));
     else if (f.encoding === 'nbt') await fsp.writeFile(target, buildStructureNbt(f.content));
@@ -492,7 +498,10 @@ function cardCodeError(line) {
   } catch { /* fichier illisible : on garde le message d'origine */ }
   return null;
 }
+const GRADLE_TASKS = new Set(['build', 'runClient', 'compileJava']);
 async function runGradle({ modId, task, javaMajor }) {
+  if (!GRADLE_TASKS.has(task)) throw new Error(`Tâche Gradle refusée : ${task}`);
+  if (!MOD_ID_RE.test(String(modId || ''))) throw new Error('Identifiant du mod invalide.');
   if (gradleProc) throw new Error('Une tâche Gradle est déjà en cours.');
   const dir = await projectDirFor(modId);
   if (!fs.existsSync(path.join(dir, 'build.gradle'))) throw new Error("Projet non généré : cliquez d'abord sur « Générer ».");
@@ -669,14 +678,25 @@ function registerIpc() {
       return (await fsp.readdir(libs)).filter((f) => f.endsWith('.jar') && !/-(sources|javadoc)\.jar$/.test(f)).map((f) => path.join(libs, f));
     } catch { return []; }
   });
-  handle('file:readBase64', async (p) => (await fsp.readFile(p)).toString('base64'));
+  // seulement un .jar du dossier de travail (publication d'un mod)
+  handle('file:readBase64', async (p) => {
+    const ws = (await getSettings()).workspaceDir;
+    const f = inside(ws, String(p || ''));
+    if (!f || !f.toLowerCase().endsWith('.jar')) throw new Error('Lecture de fichier refusée.');
+    return (await fsp.readFile(f)).toString('base64');
+  });
   handle('gradle:run', runGradle);
   handle('gradle:stop', stopGradle);
   handle('java:list', async () => detectJdks());
   handle('java:ensure', ensureJava);
   handle('git:status', gitStatus);
   handle('git:push', gitPush);
-  handle('shell:open', async (p) => shell.openPath(p));
+  // seulement un dossier (jamais un programme)
+  handle('shell:open', async (p) => {
+    const st = await fsp.stat(String(p || '')).catch(() => null);
+    if (!st?.isDirectory()) throw new Error('Ouverture refusée : ce n’est pas un dossier.');
+    return shell.openPath(String(p));
+  });
   handle('shell:external', async (url) => { if (/^https?:\/\//.test(url)) await shell.openExternal(url); return true; });
   handle('dialog:dir', async () => {
     const r = await dialog.showOpenDialog(win, { properties: ['openDirectory', 'createDirectory'] });
@@ -698,6 +718,13 @@ function createWindow() {
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  win.webContents.on('will-navigate', (e, url) => {
+    const dev = process.env.VITE_DEV_SERVER_URL;
+    if ((dev && url.startsWith(dev)) || (!dev && url.startsWith('file:'))) return;
+    e.preventDefault();
+    if (/^https?:/.test(url)) shell.openExternal(url);
+  });
+  win.webContents.on('will-attach-webview', (e) => e.preventDefault());
   if (process.env.VITE_DEV_SERVER_URL) win.loadURL(process.env.VITE_DEV_SERVER_URL);
   else win.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
   // Mode capture (développement) : MCM_SHOTS=dossier, MCM_SHOT_SCRIPT=fichier JSON [{name, js, wait}]

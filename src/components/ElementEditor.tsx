@@ -6,16 +6,19 @@ import { ELEMENT_INFO, SCRIPT_CONTEXT } from '../lib/defaults';
 import { Btn, Card, Choice, Field, Grid, Modal, Select, Slider, Tabs, TextArea, TextInput } from './ui';
 import { BiomeForm, BlockForm, BlockPhysics, ItemForm, MobForm, MobPhysics, OreForm } from './ElementForms';
 import PixelEditor from './PixelEditor';
-import BlocklyEditor from './BlocklyEditor';
 import StructureEditor from './StructureEditor';
 import MenuDesigner from './MenuDesigner';
 import AnimatedTexture from './AnimatedTexture';
 import EffectsEditor from './EffectsEditor';
 import MachineForm from './MachineForm';
 import CardForm from './CardForm';
+import { BlocksCodePanel, CodeCardView } from './CardCodeBridge';
+import { blocksToCode, cardBodyOf, localNames } from '../lib/codeblocks/convert';
 import { cardKindInfo } from '../lib/cards';
 // Monaco est lourd : chargé seulement quand on ouvre une carte en mode code
 const CodeEditor = lazy(() => import('./CodeEditor'));
+// Blockly (~1 Mo) n'est chargé qu'à l'ouverture d'un onglet de blocs : démarrage plus rapide
+const BlocklyEditor = lazy(() => import('./BlocklyEditor'));
 import { LootForm, RecipeForm, TagsEditor } from './RecipeLootForms';
 import { generateProject, pascal, toRegistryName } from '../generator';
 import { MOB_UV } from '../lib/textures';
@@ -80,7 +83,12 @@ export default function ElementEditor({ el, project }: { el: ModElement; project
             {t === 'recipe' && <RecipeForm d={el.data} u={u} project={project} />}
             {t === 'loot' && <LootForm d={el.data} u={u} project={project} />}
             {(t === 'block' || t === 'ore' || t === 'machine') && <BlockForm d={el.data} u={u} project={project} />}
-            {t === 'card' && <CardForm d={el.data} u={u} />}
+            {t === 'card' && <CardForm d={el.data} u={u} fromBlocks={(lang) => {
+              // passer une carte en blocs à JavaScript / Python : on garde son contenu (converti) au lieu d'un exemple
+              if (!cardBodyOf(el.workspace)) return null;
+              const r = blocksToCode(cardBodyOf(el.workspace), lang, { variables: project.variables, params: el.data.params || [], locals: localNames(el.workspace) });
+              return r.unsupported.length ? null : r.code;
+            }} />}
             {t === 'ore' && <OreForm d={el.data} u={u} />}
             {t === 'item' && <ItemForm d={el.data} u={u} />}
             {t === 'mob' && <MobForm d={el.data} u={u} project={project} />}
@@ -93,7 +101,7 @@ export default function ElementEditor({ el, project }: { el: ModElement; project
             {t === 'mob' ? (
               <Card title={`Texture de la créature (${MOB_UV[el.data.baseModel]?.width}×${MOB_UV[el.data.baseModel]?.height})`}>
                 <p className="muted small">Chaque zone colorée du patron correspond à une face du modèle 3D. Survolez pour voir la partie du corps.</p>
-                <PixelEditor kind="mob" mobModel={el.data.baseModel} width={MOB_UV[el.data.baseModel]?.width} height={MOB_UV[el.data.baseModel]?.height} value={el.texture} onChange={(texture) => updateElement(el.id, { texture })} />
+                <PixelEditor kind="mob" mobModel={el.data.baseModel} width={MOB_UV[el.data.baseModel]?.width} height={MOB_UV[el.data.baseModel]?.height} value={el.texture} onChange={(texture) => updateElement(el.id, { texture })} onModelChange={(baseModel) => updateElement(el.id, { data: { ...el.data, baseModel } })} />
               </Card>
             ) : t === 'machine' ? (
               <>
@@ -130,17 +138,27 @@ export default function ElementEditor({ el, project }: { el: ModElement; project
               </div>
             )}
             {t === 'card' && el.data.mode === 'code' ? (
-              <Suspense fallback={<p className="muted" style={{ padding: 20 }}>Chargement de l’éditeur de code…</p>}>
-                <CodeEditor key={el.id + (el.data.language || 'java')} language={el.data.language === 'javascript' || el.data.language === 'python' ? el.data.language : 'java'} value={el.data.code || ''} onChange={(code) => u({ code })} project={project} params={el.data.params || []}
-                  returns={el.data.kind === 'timer' ? 'boolean' : cardKindInfo(el.data.kind).java} />
-              </Suspense>
+              <CodeCardView el={el} project={project} code={el.data.code || ''} onCode={(code) => u({ code })}
+                onToBlocks={(workspace) => updateElement(el.id, { workspace, data: { ...el.data, mode: 'blocks' } })}
+                renderCode={() => (
+                  <Suspense fallback={<p className="muted" style={{ padding: 20 }}>Chargement de l’éditeur de code…</p>}>
+                    <CodeEditor key={el.id + (el.data.language || 'java')} language={el.data.language === 'javascript' || el.data.language === 'python' ? el.data.language : 'java'} value={el.data.code || ''} onChange={(code) => u({ code })} project={project} params={el.data.params || []}
+                      returns={el.data.kind === 'timer' ? 'boolean' : cardKindInfo(el.data.kind).java} />
+                  </Suspense>
+                )} />
             ) : (
             <div className="behavior-main">
-              <BlocklyEditor key={el.id} context={SCRIPT_CONTEXT[t]!} value={el.workspace} project={project} element={el} onChange={(workspace) => updateElement(el.id, { workspace })} onCode={setCodePreview} />
-              <aside className="behavior-code">
-                <div className="behavior-code-title">Java généré en direct</div>
-                <pre>{codePreview || (t === 'card' ? '// Glissez « 🃏 ce que fait ma carte » (catégorie Événements) puis construisez son contenu' : '// Glissez un bloc « ⚡ Événement » puis des actions dedans')}</pre>
-              </aside>
+              <Suspense fallback={<p className="muted" style={{ padding: 20 }}>Chargement des blocs…</p>}>
+                <BlocklyEditor key={el.id} context={SCRIPT_CONTEXT[t]!} value={el.workspace} project={project} element={el} onChange={(workspace) => updateElement(el.id, { workspace })} onCode={setCodePreview} />
+              </Suspense>
+              {t === 'card' ? (
+                <BlocksCodePanel el={el} project={project} java={codePreview} onToCode={(language, code) => u({ mode: 'code', language, code })} />
+              ) : (
+                <aside className="behavior-code">
+                  <div className="behavior-code-title">Java généré en direct</div>
+                  <pre>{codePreview || '// Glissez un bloc « ⚡ Événement » puis des actions dedans'}</pre>
+                </aside>
+              )}
             </div>
             )}
           </div>
